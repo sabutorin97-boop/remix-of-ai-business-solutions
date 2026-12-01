@@ -137,6 +137,9 @@ function AccountPage() {
           href="/api/profi-login/telegram/">Войти через Telegram</a>
       )}
       {account && <>
+        <a className="inline-block rounded-lg border px-4 py-2 font-semibold" href="/january-app/index.html">
+          Открыть январские наборы на телефоне
+        </a>
         <form onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!needsBrief) order(); }} className="grid gap-3 rounded-2xl border bg-card p-5">
           <h2 className="text-xl font-semibold">Новый заказ</h2>
           {account.products.length === 0 ? <p>Тестовых товаров пока нет.</p> : <>

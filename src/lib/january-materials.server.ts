@@ -79,3 +79,22 @@ export function seasonalProductHtml(sku: JanuarySku) {
   document.getElementById("print").addEventListener("click", () => window.print());
   </script></body></html>`;
 }
+
+export function seasonalWorkbook(sku: JanuarySku) {
+  const product = januaryProducts[sku];
+  const sections = sku === "january-reset" ? [
+    { id: "first", title: "Мой первый шаг", prompts: [
+      "Какое изменение я выбираю?", "Что я сделаю за 5–10 минут?", "Что сделаю за две минуты, если день пойдёт иначе?",
+    ], track: false },
+    ...days.map(([title, task], i) => ({
+      id: "day-" + (i + 1), title: `День ${i + 1}. ${title}`, prompts: [task], track: true,
+    })),
+  ] : [
+    ...areas.map(([title, question], i) => ({ id: "area-" + i, title, prompts: [question], track: false })),
+    { id: "priorities", title: "Три желания", prompts: [
+      "Первое желание", "Второе желание", "Третье желание", "Какой первый шаг я сделаю на ближайшей неделе?",
+    ], track: false },
+    { id: "card", title: "Открытка к подарку", prompts: ["Кому и от кого"], track: false },
+  ];
+  return { sku, title: product.name, sections };
+}

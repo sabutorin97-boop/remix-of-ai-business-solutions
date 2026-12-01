@@ -33,6 +33,7 @@ import { Route as ApiShopTransferRouteImport } from './routes/api/shop-transfer'
 import { Route as ApiProfiCheckoutRouteImport } from './routes/api/profi-checkout'
 import { Route as ApiProfiAccountRouteImport } from './routes/api/profi-account'
 import { Route as ApiLeadRouteImport } from './routes/api/lead'
+import { Route as ApiJanuaryAppRouteImport } from './routes/api/january-app'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiTelegramPartnerRouteImport } from './routes/api/telegram/partner'
 import { Route as ApiPartnerBroadcastRouteImport } from './routes/api/partner/broadcast'
@@ -161,6 +162,11 @@ const ApiLeadRoute = ApiLeadRouteImport.update({
   path: '/api/lead',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiJanuaryAppRoute = ApiJanuaryAppRouteImport.update({
+  id: '/api/january-app',
+  path: '/api/january-app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
@@ -220,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/telegram-bots': typeof TelegramBotsRoute
   '/tg': typeof TgRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/january-app': typeof ApiJanuaryAppRoute
   '/api/lead': typeof ApiLeadRoute
   '/api/profi-account': typeof ApiProfiAccountRoute
   '/api/profi-checkout': typeof ApiProfiCheckoutRoute
@@ -253,6 +260,7 @@ export interface FileRoutesByTo {
   '/telegram-bots': typeof TelegramBotsRoute
   '/tg': typeof TgRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/january-app': typeof ApiJanuaryAppRoute
   '/api/lead': typeof ApiLeadRoute
   '/api/profi-account': typeof ApiProfiAccountRoute
   '/api/profi-checkout': typeof ApiProfiCheckoutRoute
@@ -287,6 +295,7 @@ export interface FileRoutesById {
   '/telegram-bots': typeof TelegramBotsRoute
   '/tg': typeof TgRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/january-app': typeof ApiJanuaryAppRoute
   '/api/lead': typeof ApiLeadRoute
   '/api/profi-account': typeof ApiProfiAccountRoute
   '/api/profi-checkout': typeof ApiProfiCheckoutRoute
@@ -322,6 +331,7 @@ export interface FileRouteTypes {
     | '/telegram-bots'
     | '/tg'
     | '/api/chat'
+    | '/api/january-app'
     | '/api/lead'
     | '/api/profi-account'
     | '/api/profi-checkout'
@@ -355,6 +365,7 @@ export interface FileRouteTypes {
     | '/telegram-bots'
     | '/tg'
     | '/api/chat'
+    | '/api/january-app'
     | '/api/lead'
     | '/api/profi-account'
     | '/api/profi-checkout'
@@ -388,6 +399,7 @@ export interface FileRouteTypes {
     | '/telegram-bots'
     | '/tg'
     | '/api/chat'
+    | '/api/january-app'
     | '/api/lead'
     | '/api/profi-account'
     | '/api/profi-checkout'
@@ -422,6 +434,7 @@ export interface RootRouteChildren {
   TelegramBotsRoute: typeof TelegramBotsRoute
   TgRoute: typeof TgRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiJanuaryAppRoute: typeof ApiJanuaryAppRoute
   ApiLeadRoute: typeof ApiLeadRoute
   ApiProfiAccountRoute: typeof ApiProfiAccountRoute
   ApiProfiCheckoutRoute: typeof ApiProfiCheckoutRoute
@@ -607,6 +620,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiLeadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/january-app': {
+      id: '/api/january-app'
+      path: '/api/january-app'
+      fullPath: '/api/january-app'
+      preLoaderRoute: typeof ApiJanuaryAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
@@ -678,6 +698,7 @@ const rootRouteChildren: RootRouteChildren = {
   TelegramBotsRoute: TelegramBotsRoute,
   TgRoute: TgRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiJanuaryAppRoute: ApiJanuaryAppRoute,
   ApiLeadRoute: ApiLeadRoute,
   ApiProfiAccountRoute: ApiProfiAccountRoute,
   ApiProfiCheckoutRoute: ApiProfiCheckoutRoute,
