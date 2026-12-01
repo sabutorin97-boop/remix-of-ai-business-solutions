@@ -36,6 +36,7 @@ import { Route as ApiLeadRouteImport } from './routes/api/lead'
 import { Route as ApiJanuaryAppRouteImport } from './routes/api/january-app'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiTelegramPartnerRouteImport } from './routes/api/telegram/partner'
+import { Route as ApiProfiLoginPasswordRouteImport } from './routes/api/profi-login/password'
 import { Route as ApiPartnerBroadcastRouteImport } from './routes/api/partner/broadcast'
 import { Route as ApiProfiLoginTelegramIndexRouteImport } from './routes/api/profi-login/telegram/index'
 import { Route as ApiProfiLoginTelegramCallbackRouteImport } from './routes/api/profi-login/telegram/callback'
@@ -177,6 +178,11 @@ const ApiTelegramPartnerRoute = ApiTelegramPartnerRouteImport.update({
   path: '/api/telegram/partner',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProfiLoginPasswordRoute = ApiProfiLoginPasswordRouteImport.update({
+  id: '/api/profi-login/password',
+  path: '/api/profi-login/password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPartnerBroadcastRoute = ApiPartnerBroadcastRouteImport.update({
   id: '/api/partner/broadcast',
   path: '/api/partner/broadcast',
@@ -235,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/go/tg': typeof GoTgRoute
   '/blog/': typeof BlogIndexRoute
   '/api/partner/broadcast': typeof ApiPartnerBroadcastRoute
+  '/api/profi-login/password': typeof ApiProfiLoginPasswordRoute
   '/api/telegram/partner': typeof ApiTelegramPartnerRoute
   '/api/profi-login/email/confirm': typeof ApiProfiLoginEmailConfirmRoute
   '/api/profi-login/email/request': typeof ApiProfiLoginEmailRequestRoute
@@ -269,6 +276,7 @@ export interface FileRoutesByTo {
   '/go/tg': typeof GoTgRoute
   '/blog': typeof BlogIndexRoute
   '/api/partner/broadcast': typeof ApiPartnerBroadcastRoute
+  '/api/profi-login/password': typeof ApiProfiLoginPasswordRoute
   '/api/telegram/partner': typeof ApiTelegramPartnerRoute
   '/api/profi-login/email/confirm': typeof ApiProfiLoginEmailConfirmRoute
   '/api/profi-login/email/request': typeof ApiProfiLoginEmailRequestRoute
@@ -304,6 +312,7 @@ export interface FileRoutesById {
   '/go/tg': typeof GoTgRoute
   '/blog/': typeof BlogIndexRoute
   '/api/partner/broadcast': typeof ApiPartnerBroadcastRoute
+  '/api/profi-login/password': typeof ApiProfiLoginPasswordRoute
   '/api/telegram/partner': typeof ApiTelegramPartnerRoute
   '/api/profi-login/email/confirm': typeof ApiProfiLoginEmailConfirmRoute
   '/api/profi-login/email/request': typeof ApiProfiLoginEmailRequestRoute
@@ -340,6 +349,7 @@ export interface FileRouteTypes {
     | '/go/tg'
     | '/blog/'
     | '/api/partner/broadcast'
+    | '/api/profi-login/password'
     | '/api/telegram/partner'
     | '/api/profi-login/email/confirm'
     | '/api/profi-login/email/request'
@@ -374,6 +384,7 @@ export interface FileRouteTypes {
     | '/go/tg'
     | '/blog'
     | '/api/partner/broadcast'
+    | '/api/profi-login/password'
     | '/api/telegram/partner'
     | '/api/profi-login/email/confirm'
     | '/api/profi-login/email/request'
@@ -408,6 +419,7 @@ export interface FileRouteTypes {
     | '/go/tg'
     | '/blog/'
     | '/api/partner/broadcast'
+    | '/api/profi-login/password'
     | '/api/telegram/partner'
     | '/api/profi-login/email/confirm'
     | '/api/profi-login/email/request'
@@ -443,6 +455,7 @@ export interface RootRouteChildren {
   GoTgRoute: typeof GoTgRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiPartnerBroadcastRoute: typeof ApiPartnerBroadcastRoute
+  ApiProfiLoginPasswordRoute: typeof ApiProfiLoginPasswordRoute
   ApiTelegramPartnerRoute: typeof ApiTelegramPartnerRoute
   ApiProfiLoginEmailConfirmRoute: typeof ApiProfiLoginEmailConfirmRoute
   ApiProfiLoginEmailRequestRoute: typeof ApiProfiLoginEmailRequestRoute
@@ -641,6 +654,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTelegramPartnerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/profi-login/password': {
+      id: '/api/profi-login/password'
+      path: '/api/profi-login/password'
+      fullPath: '/api/profi-login/password'
+      preLoaderRoute: typeof ApiProfiLoginPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/partner/broadcast': {
       id: '/api/partner/broadcast'
       path: '/api/partner/broadcast'
@@ -707,6 +727,7 @@ const rootRouteChildren: RootRouteChildren = {
   GoTgRoute: GoTgRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiPartnerBroadcastRoute: ApiPartnerBroadcastRoute,
+  ApiProfiLoginPasswordRoute: ApiProfiLoginPasswordRoute,
   ApiTelegramPartnerRoute: ApiTelegramPartnerRoute,
   ApiProfiLoginEmailConfirmRoute: ApiProfiLoginEmailConfirmRoute,
   ApiProfiLoginEmailRequestRoute: ApiProfiLoginEmailRequestRoute,

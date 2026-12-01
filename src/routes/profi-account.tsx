@@ -133,8 +133,12 @@ function AccountPage() {
       </header>
       {account === undefined && !failed && <p role="status">Загружаем кабинет…</p>}
       {account === null && (
-        <a className="inline-block rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground"
-          href="/api/profi-login/telegram/">Войти через Telegram</a>
+        <div className="flex flex-wrap gap-3">
+          <a className="inline-block rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground"
+            href="/api/profi-login/telegram/">Войти через Telegram</a>
+          <a className="inline-block rounded-lg border px-4 py-2 font-semibold"
+            href="/january-app/index.html">Вход по логину или почте</a>
+        </div>
       )}
       {account && <>
         <a className="inline-block rounded-lg border px-4 py-2 font-semibold" href="/january-app/index.html">

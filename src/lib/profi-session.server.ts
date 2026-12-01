@@ -8,7 +8,7 @@ type SessionQuery = (
   parameters: [string],
 ) => Promise<{ rows: { auth_subject: string }[] }>;
 
-function sessionHash(request: Request) {
+export function sessionHash(request: Request) {
   const cookies = request.headers.get("cookie")?.split(";") ?? [];
   const sessions = cookies.map((cookie) => cookie.trim()).filter((cookie) =>
     cookie.startsWith(cookiePrefix)

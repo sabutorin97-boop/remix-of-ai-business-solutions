@@ -15,8 +15,38 @@
 <header><h1>Мои наборы</h1><p id="subtitle">Январь с любого дня и Карта желаний</p></header>
 <p id="status" role="status">Открываем библиотеку…</p>
 <div id="session-actions" class="actions" hidden><a href="/profi-account">Войти в кабинет</a></div>
+<section id="auth" hidden aria-label="Вход по логину и паролю">
+<form id="password-login">
+  <h2>Вход по логину и паролю</h2>
+  <label>Логин<input name="login" required maxlength="32" autocomplete="username" autocapitalize="none"></label>
+  <label>Пароль<input name="password" type="password" required maxlength="128" autocomplete="current-password"></label>
+  <button type="submit">Войти</button>
+</form>
+<button id="email-entry" class="secondary" type="button" hidden>Войти кодом из письма</button>
+<button id="recover" class="secondary" type="button" hidden>Забыли пароль?</button>
+<form id="recovery-email" hidden>
+  <h2>Подтверждение почты</h2>
+  <label>Подтверждённая почта<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+  <button type="submit">Получить код</button>
+</form>
+<form id="recovery-code" hidden>
+  <h2>Код из письма</h2>
+  <label>Код<input name="code" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" autocomplete="one-time-code"></label>
+  <button type="submit">Подтвердить код</button>
+</form>
+<form id="password-setup" hidden>
+  <h2>Задайте логин и пароль</h2>
+  <p>Логин — от 3 до 32 латинских букв, цифр, точек, дефисов или подчёркиваний. Пароль — от 12 символов.</p>
+  <label>Логин<input name="login" required maxlength="32" minlength="3" autocomplete="username" autocapitalize="none"></label>
+  <label>Новый пароль<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+  <label>Повторите пароль<input name="confirmation" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+  <button type="submit">Сохранить</button>
+</form>
+<button type="button" class="secondary" id="auth-back" hidden>Вернуться</button>
+</section>
 <nav id="books" aria-label="Мои товары" class="actions" hidden></nav>
 <section id="workbook" aria-label="Мой набор" hidden></section>
+<button type="button" id="password-settings" class="secondary" hidden>Настроить логин и пароль</button>
 <button type="button" id="install" hidden>Установить на телефон</button>
 <details id="install-help" hidden><summary>Как добавить иконку на экран</summary><p>На iPhone откройте ссылку в Safari и выберите «Поделиться» → «На экран Домой». На Android в Chrome откройте меню и выберите «Установить приложение» или «Добавить на главный экран».</p></details>
 </main></body></html>

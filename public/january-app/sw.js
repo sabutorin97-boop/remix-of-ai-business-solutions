@@ -1,4 +1,4 @@
-const cacheName = "january-shell-v1";
+const cacheName = "january-shell-v2";
 const shell = ["index.html", "app.js", "app.css", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
   .map(file => new URL(file, self.registration.scope).href);
 

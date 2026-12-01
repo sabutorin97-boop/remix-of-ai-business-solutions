@@ -6,6 +6,9 @@ const mini = new URLSearchParams(location.search).get("mini") === "1";
 let books = [];
 let offline = false;
 let installPrompt;
+let passwordEnabled = false;
+let recoveringPassword = false;
+const passwordApi = "/api/profi-login/password";
 const bookKey = book => book.orderId + ':' + book.sku;
 
 function element(tag, text = "") {
@@ -67,7 +70,18 @@ async function refresh() {
     }
   }
   let response;
-  try { response = await fetch(api, { cache: "no-store" }); }
+  try {
+    response = await fetch(api, { cache: "no-store" });
+    if (!mini) {
+      const option = await fetch(passwordApi, { cache: "no-store" }).catch(() => null);
+      passwordEnabled = Boolean(option?.ok);
+      if (passwordEnabled) {
+        const { recovery } = await option.json();
+        node("recover").hidden = !recovery;
+        node("email-entry").hidden = !recovery;
+      }
+    }
+  }
   catch {
     if (mini) { setStatus("Подключитесь к интернету, чтобы открыть библиотеку в Telegram."); return; }
     offline = true;
@@ -79,6 +93,7 @@ async function refresh() {
     // При явном отказе сервера сохранённая копия доступа больше не открывается.
     if (!mini && [401, 403, 404].includes(response.status)) localStorageRemove(offlineKey);
     node("session-actions").hidden = false;
+    if (response.status === 401 && passwordEnabled) showAuth("password-login");
     setStatus(response.status === 401 ? "Войдите, чтобы увидеть свои наборы." : "Библиотека временно недоступна.");
     return;
   }
@@ -95,7 +110,94 @@ function localStorageRemove(key) {
   try { localStorage.removeItem(key); } catch { /* Хранилище недоступно. */ }
 }
 
+function showAuth(formId) {
+  node("auth").hidden = false;
+  node("auth-back").hidden = formId === "password-login";
+  for (const id of ["password-login","recovery-email","recovery-code","password-setup"]) {
+    node(id).hidden = formId !== id;
+  }
+  for (const id of ["recover", "email-entry"]) {
+    node(id).style.display = formId === "password-login" ? "" : "none";
+  }
+}
+
+node("auth-back").addEventListener("click", () => {
+  for (const id of ["recovery-email","recovery-code","password-setup"]) node(id).reset();
+  if (node("auth-back").dataset.step === "login") {
+    showAuth("password-login");
+    setStatus("");
+  } else {
+    refresh().catch(() => setStatus("Библиотека временно недоступна."));
+  }
+});
+
+function send(path, method, data) {
+  return fetch(path, { method, cache:"no-store", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data) });
+}
+
+function bindAuth(id, action) {
+  const form = node(id);
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    try { await action(Object.fromEntries(new FormData(form))); }
+    catch { setStatus("Действие временно недоступно. Попробуйте ещё раз."); }
+    finally { submit.disabled = false; }
+  });
+}
+
+for (const id of ["recover", "email-entry"]) {
+  node(id).addEventListener("click", () => {
+    recoveringPassword = id === "recover";
+    node("auth-back").dataset.step = "login";
+    showAuth("recovery-email");
+    setStatus("");
+  });
+}
+bindAuth("password-login", async ({login,password}) => {
+  const result = await send(passwordApi, "POST", {login,password});
+  if (result.status === 401) { setStatus("Не удалось войти. Проверьте логин и пароль или восстановите доступ через почту."); return; }
+  if (!result.ok) throw new Error();
+  node("password-login").reset();
+  await refresh();
+});
+bindAuth("recovery-email", async ({email}) => {
+  const result = await send("/api/profi-login/email/request", "POST", {email});
+  if (!result.ok) { setStatus("Не удалось запросить код. Проверьте подтверждённую почту и повторите позже."); return; }
+  showAuth("recovery-code");
+  setStatus("Введите шестизначный код из письма.");
+});
+bindAuth("recovery-code", async ({code}) => {
+  const result = await send("/api/profi-login/email/confirm", "POST", {code});
+  if (!result.ok) { setStatus("Код не принят. Проверьте его или вернитесь к запросу нового кода."); return; }
+  node("recovery-code").reset();
+  if (!recoveringPassword) {
+    await refresh();
+    return;
+  }
+  node("auth-back").dataset.step = "library";
+  showAuth("password-setup");
+  setStatus("Почта подтверждена. Задайте логин и новый пароль.");
+});
+bindAuth("password-setup", async ({login,password,confirmation}) => {
+  if (password !== confirmation) { setStatus("Пароли должны совпадать."); return; }
+  const result = await send(passwordApi, "PUT", {login,password});
+  if (result.status === 409) { setStatus("Этот логин уже занят. Выберите другой."); return; }
+  if (result.status === 401) { showAuth("password-login"); setStatus("Сеанс истёк. Войдите повторно."); return; }
+  if (!result.ok) throw new Error();
+  node("password-setup").reset();
+  await refresh();
+  setStatus("Логин и пароль сохранены. Остальные сеансы завершены.");
+});
+
 function showLibrary() {
+  node("auth").hidden = true;
+  node("session-actions").hidden = true;
+  const settings = node("password-settings");
+  settings.hidden = !passwordEnabled || offline;
+
   if (!books.length) {
     setStatus(offline ? "На устройстве пока нет сохранённых наборов. Подключитесь к интернету." : "Готовые наборы появятся здесь после покупки и выдачи.");
     return;
@@ -201,6 +303,7 @@ function openBook(book) {
 }
 
 if (!mini) {
+  node("password-settings").addEventListener("click", () => { node("auth-back").dataset.step = "library"; showAuth("password-setup"); setStatus(""); });
   if (!matchMedia("(display-mode: standalone)").matches && !navigator.standalone) node("install-help").hidden = false;
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
   window.addEventListener("beforeinstallprompt", event => {
