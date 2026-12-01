@@ -9,6 +9,8 @@ const checkoutInput = z.object({
   skus: z.array(z.string().regex(/^[a-z0-9-]{1,64}$/)).min(1).max(5)
     .refine((skus) => new Set(skus).size === skus.length),
   inputs: z.object({
+    "january-reset": z.object({}).strict().optional(),
+    "wish-map": z.object({}).strict().optional(),
     "reactive-ai": z.object({ brief: reactiveBrief }).strict().optional(),
     "ai-radar": z.object({
       brief: radarBrief,

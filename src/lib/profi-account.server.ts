@@ -1,3 +1,5 @@
+import { isJanuarySku } from "./january-products";
+
 type Query = (statement: string, parameters: string[]) => Promise<readonly Record<string, unknown>[]>;
 
 export function createPostgresAccountStore(query: Query) {
@@ -50,6 +52,15 @@ export function createAccountHandler({ origin, verifySession, load, readResults,
       if (orderId) {
         const materials = await readResults(session.subject, orderId);
         if (!materials.length) return reply(404, { error: "results_unavailable" });
+        const [material] = materials;
+        if (materials.length === 1 && typeof material.sku === "string" && isJanuarySku(material.sku) &&
+            material.payload && typeof material.payload === "object" && "html" in material.payload &&
+            typeof material.payload.html === "string") {
+          headers.set("Content-Disposition", `attachment; filename="${material.sku}.html"`);
+          headers.set("Content-Type", "application/octet-stream");
+          headers.set("X-Content-Type-Options", "nosniff");
+          return new Response(material.payload.html, { headers });
+        }
         headers.set("Content-Disposition", 'attachment; filename="profi-materials.json"');
         return reply(200, { materials });
       }

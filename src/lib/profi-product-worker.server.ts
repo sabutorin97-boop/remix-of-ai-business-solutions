@@ -1,3 +1,5 @@
+import { isJanuarySku } from "./january-products";
+import { seasonalProductHtml } from "./january-materials.server";
 import type { Sql } from "postgres";
 import { z } from "zod";
 import { buildRadarReport } from "./profi-radar-report";
@@ -20,6 +22,10 @@ const productInput = z.object({
 });
 
 function buildProductResult(sku: string, raw: unknown): ProductResult {
+  if (isJanuarySku(sku)) {
+    z.object({}).strict().parse(raw);
+    return { sku, payload: { type: "workbook", html: seasonalProductHtml(sku) } };
+  }
   const input = productInput.parse(raw);
   switch (sku) {
     case "reactive-ai": {

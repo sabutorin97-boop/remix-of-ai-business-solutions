@@ -1,3 +1,4 @@
+import { isJanuarySku } from "@/lib/january-products";
 import { ReactiveBriefPreview } from "@/components/site/ReactiveBriefPreview";
 import { RadarPreview } from "@/components/site/RadarObservationPreview";
 import { createFileRoute, notFound } from "@tanstack/react-router";
@@ -10,6 +11,9 @@ const accountEnabled = createServerFn({ method: "GET" }).handler(async () => {
 });
 
 export const Route = createFileRoute("/profi-account")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    product: typeof search.product === "string" && isJanuarySku(search.product) ? search.product : undefined,
+  }),
   beforeLoad: async () => {
     if (!await accountEnabled()) throw notFound();
   },
@@ -39,7 +43,9 @@ async function readAccount(signal?: AbortSignal): Promise<Account | null> {
 
 function AccountPage() {
   const [account, setAccount] = useState<Account | null>();
-  const [sku, setSku] = useState("");
+  const { product } = Route.useSearch();
+  const [sku, setSku] = useState(product ?? "");
+  const selectedSku = account?.products.some((entry) => entry.sku === sku) ? sku : "";
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [failed, setFailed] = useState(false);
@@ -73,9 +79,9 @@ function AccountPage() {
   }
 
   function order(input?: object) {
-    if (!sku) return;
+    if (!selectedSku) return;
     void perform(async () => {
-      const requestBody = { skus: [sku], ...(input ? { inputs: { [sku]: input } } : {}) };
+      const requestBody = { skus: [sku], ...(input || isJanuarySku(sku) ? { inputs: { [sku]: input ?? {} } } : {}) };
       const fingerprint = JSON.stringify(requestBody);
       const requestKey = requestKeys.current.get(fingerprint) ?? crypto.randomUUID();
       requestKeys.current.set(fingerprint, requestKey);
@@ -135,21 +141,21 @@ function AccountPage() {
           <h2 className="text-xl font-semibold">Новый заказ</h2>
           {account.products.length === 0 ? <p>Тестовых товаров пока нет.</p> : <>
             <label htmlFor="profi-account-sku">Товар</label>
-            <select id="profi-account-sku" value={sku} onChange={(event) => setSku(event.target.value)}
+            <select id="profi-account-sku" value={selectedSku} onChange={(event) => setSku(event.target.value)}
               required disabled={busy} className="rounded-lg border bg-background px-3 py-2">
               <option value="">Выбери товар</option>
               {account.products.map((product) => <option key={product.sku} value={product.sku}>
                 {product.name} · {money(product.amount_minor)}
               </option>)}
             </select>
-            {!needsBrief && <button type="submit" disabled={busy || !sku}
+            {!needsBrief && <button type="submit" disabled={busy || !selectedSku}
               className="justify-self-start rounded-lg bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">
               Создать тестовый заказ
             </button>}
           </>}
         </form>
-        {sku === "reactive-ai" && <ReactiveBriefPreview onOrder={order} busy={busy} />}
-        {sku === "ai-radar" && <RadarPreview onOrder={order} busy={busy} />}
+        {selectedSku === "reactive-ai" && <ReactiveBriefPreview onOrder={order} busy={busy} />}
+        {selectedSku === "ai-radar" && <RadarPreview onOrder={order} busy={busy} />}
         <section aria-labelledby="profi-orders-title">
           <h2 id="profi-orders-title" className="text-xl font-semibold">Мои заказы</h2>
           {account.orders.length === 0 ? <p className="mt-2">У тебя пока нет заказов.</p> :
