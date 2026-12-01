@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { januaryProducts, type JanuarySku } from "@/lib/january-products";
+import "./january-fonts.css";
 import "./january-collection.css";
 
 const checkoutEnabled = createServerFn({ method: "GET" }).handler(async () => {
@@ -18,9 +19,26 @@ export const Route = createFileRoute("/january")({
   component: JanuaryCollection,
 });
 
-const examples = {
-  "january-reset": ["Хочу меньше сидеть в телефоне", "После ужина прочитаю две страницы", "Если день суматошный, начну с одной"],
-  "wish-map": ["Дом и быт", "Отдых и энергия", "Отношения", "Деньги и покупки", "Творчество", "Мой обычный день"],
+const previews = {
+  "january-reset": {
+    heading: "Мой первый шаг",
+    fields: [
+      ["Какое изменение я выбираю?", "Хочу меньше сидеть в телефоне по вечерам."],
+      ["Что я сделаю за 5–10 минут?", "После ужина оставлю телефон в другой комнате и открою книгу."],
+      ["Что сделаю за две минуты, если день пойдёт иначе?", "Прочитаю две страницы."],
+    ],
+  },
+  "wish-map": {
+    heading: "Шесть сфер жизни",
+    fields: [
+      ["Дом и быт", "Что дома сделает обычный день удобнее или приятнее?"],
+      ["Отдых и энергия", "От какого отдыха у меня действительно прибавляется сил?"],
+      ["Отношения", "С кем хочется чаще общаться?"],
+      ["Деньги и покупки", "На что мне хочется выделить деньги?"],
+      ["Творчество и интересы", "Что мне давно интересно попробовать?"],
+      ["Мой обычный день", "Чего хотелось бы больше в обычной неделе?"],
+    ],
+  },
 } as const;
 
 function JanuaryCollection() {
@@ -28,18 +46,24 @@ function JanuaryCollection() {
   return <div className="january-collection">
     <nav className="january-nav" aria-label="Коллекция"><Link to="/">AI Profigrup</Link><a href="#products">Выбрать набор</a></nav>
     <header className="january-hero">
-      <h1>Начать можно<br />с любого дня.</h1>
+      <h1>Начать можно <br />с любого дня.</h1>
       <p>Два цифровых набора для себя и в подарок. Выберите, чего хочется, или сделайте первый шаг к тому, что уже важно.</p>
       <a href="#products">Посмотреть наборы ↓</a>
     </header>
     <div id="products" className="january-products">
       {(Object.keys(januaryProducts) as JanuarySku[]).map((sku) => {
         const product = januaryProducts[sku];
+        const preview = previews[sku];
         return <article className={`january-product january-${sku}`} key={sku}>
           <div className="january-cover" aria-hidden="true">
-            <div className="january-leaf">
+            <div className="january-leaf january-front">
+              <small>{sku === "january-reset" ? "Дневник на 14 дней" : "Шесть сфер жизни"}</small>
               <strong>{product.name}</strong>
-              <div>{examples[sku].map((line) => <span key={line}>{line}</span>)}</div>
+              <span className="january-cover-mark">{sku === "january-reset" ? "✦" : "✳"}</span>
+            </div>
+            <div className="january-leaf january-back">
+              <b>{preview.heading}</b>
+              <div>{preview.fields.map(([label, text]) => <span key={label}><b>{label}</b>{text}</span>)}</div>
             </div>
           </div>
           <div className="january-info">
@@ -47,6 +71,12 @@ function JanuaryCollection() {
             <h2>{product.name}</h2>
             <p>{product.promise}</p>
             <ul>{product.includes.map((item) => <li key={item}>{item}</li>)}</ul>
+            <details className="january-sample">
+              <summary>Посмотреть страницу из набора</summary>
+              <dl>{preview.fields.map(([label, text]) => (
+                <div key={label}><dt>{label}</dt><dd>{text}</dd></div>
+              ))}</dl>
+            </details>
             <div className="january-buy">
               <strong>{product.price.toLocaleString("ru-RU")} ₽</strong>
               {canOrder
