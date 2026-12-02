@@ -26,13 +26,22 @@ export async function handleEmailLogin(request: Request, step: "request" | "conf
         || !host || !user || !pass || (port !== 465 && port !== 587)) {
         throw new Error("Тестовый почтовый вход не настроен");
       }
+      const tunnel = process.env.PROFI_EMAIL_TEST_SMTP_TUNNEL_PORT;
+      if (tunnel && (host !== "smtp.gmail.com" || port !== 465 ||
+          !/^\d{4,5}$/.test(tunnel) || Number(tunnel) < 1024 || Number(tunnel) > 65535 ||
+          new URL(origin).hostname !== "localhost" || user.trim().toLowerCase() !== recipient.trim().toLowerCase())) {
+        throw new Error("Проброс Gmail разрешён только для теста с отправкой на тот же ящик");
+      }
       const allowed = recipient.trim().toLowerCase();
       const sql = getProfiDatabase();
       const store = createPostgresEmailCodeStore(async (statement, parameters) =>
         sql.unsafe<{ saved?: boolean; subject?: string | null }[]>(statement, parameters)
       );
       const smtp = nodemailer.createTransport({
-        host, port, secure: port === 465, requireTLS: true, auth: { user, pass },
+        host: tunnel ? "127.0.0.1" : host, port: tunnel ? Number(tunnel) : port,
+        secure: port === 465, requireTLS: true,
+        tls: tunnel ? { servername: host } : undefined,
+        auth: { user, pass },
         connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 8000,
       });
       const emailCode = createEmailCodeService({
