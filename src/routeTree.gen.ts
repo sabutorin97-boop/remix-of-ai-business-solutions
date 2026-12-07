@@ -17,6 +17,7 @@ import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ProfiMarketPreviewRouteImport } from './routes/profi-market-preview'
 import { Route as ProfiAccountRouteImport } from './routes/profi-account'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as MoneclePartnersRouteImport } from './routes/monecle-partners'
 import { Route as JanuaryRouteImport } from './routes/january'
 import { Route as GeoRouteImport } from './routes/geo'
 import { Route as CrmRouteImport } from './routes/crm'
@@ -82,6 +83,11 @@ const ProfiAccountRoute = ProfiAccountRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MoneclePartnersRoute = MoneclePartnersRouteImport.update({
+  id: '/monecle-partners',
+  path: '/monecle-partners',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JanuaryRoute = JanuaryRouteImport.update({
@@ -229,6 +235,7 @@ export interface FileRoutesByFullPath {
   '/crm': typeof CrmRoute
   '/geo': typeof GeoRoute
   '/january': typeof JanuaryRoute
+  '/monecle-partners': typeof MoneclePartnersRoute
   '/privacy': typeof PrivacyRoute
   '/profi-account': typeof ProfiAccountRoute
   '/profi-market-preview': typeof ProfiMarketPreviewRoute
@@ -265,6 +272,7 @@ export interface FileRoutesByTo {
   '/crm': typeof CrmRoute
   '/geo': typeof GeoRoute
   '/january': typeof JanuaryRoute
+  '/monecle-partners': typeof MoneclePartnersRoute
   '/privacy': typeof PrivacyRoute
   '/profi-account': typeof ProfiAccountRoute
   '/profi-market-preview': typeof ProfiMarketPreviewRoute
@@ -302,6 +310,7 @@ export interface FileRoutesById {
   '/crm': typeof CrmRoute
   '/geo': typeof GeoRoute
   '/january': typeof JanuaryRoute
+  '/monecle-partners': typeof MoneclePartnersRoute
   '/privacy': typeof PrivacyRoute
   '/profi-account': typeof ProfiAccountRoute
   '/profi-market-preview': typeof ProfiMarketPreviewRoute
@@ -340,6 +349,7 @@ export interface FileRouteTypes {
     | '/crm'
     | '/geo'
     | '/january'
+    | '/monecle-partners'
     | '/privacy'
     | '/profi-account'
     | '/profi-market-preview'
@@ -376,6 +386,7 @@ export interface FileRouteTypes {
     | '/crm'
     | '/geo'
     | '/january'
+    | '/monecle-partners'
     | '/privacy'
     | '/profi-account'
     | '/profi-market-preview'
@@ -412,6 +423,7 @@ export interface FileRouteTypes {
     | '/crm'
     | '/geo'
     | '/january'
+    | '/monecle-partners'
     | '/privacy'
     | '/profi-account'
     | '/profi-market-preview'
@@ -449,6 +461,7 @@ export interface RootRouteChildren {
   CrmRoute: typeof CrmRoute
   GeoRoute: typeof GeoRoute
   JanuaryRoute: typeof JanuaryRoute
+  MoneclePartnersRoute: typeof MoneclePartnersRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfiAccountRoute: typeof ProfiAccountRoute
   ProfiMarketPreviewRoute: typeof ProfiMarketPreviewRoute
@@ -532,6 +545,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/monecle-partners': {
+      id: '/monecle-partners'
+      path: '/monecle-partners'
+      fullPath: '/monecle-partners'
+      preLoaderRoute: typeof MoneclePartnersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/january': {
@@ -729,6 +749,7 @@ const rootRouteChildren: RootRouteChildren = {
   CrmRoute: CrmRoute,
   GeoRoute: GeoRoute,
   JanuaryRoute: JanuaryRoute,
+  MoneclePartnersRoute: MoneclePartnersRoute,
   PrivacyRoute: PrivacyRoute,
   ProfiAccountRoute: ProfiAccountRoute,
   ProfiMarketPreviewRoute: ProfiMarketPreviewRoute,
