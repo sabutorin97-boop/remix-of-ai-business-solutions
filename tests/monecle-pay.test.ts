@@ -58,10 +58,10 @@ it("читает один заказ и отличает полную стоим
     assert.equal(options?.method, "POST");
     assert.equal(options?.redirect, "error");
     assert.equal((options?.body as URLSearchParams).get("order_id"), "111");
-    return Response.json({status:"ok", order:{order_id:"111",total_price:"1499.00",result_price:"300.25"}});
+    return Response.json({status:"ok", order:{order_id:"111",total_price:"100.00",result_price:"92",status:1,del:0,email:"buyer@example.test"}});
   };
   assert.deepEqual(await readMonecleOrder("123", "фиктивный", "111", send),
-    {orderId:"111",totalMinor:149900,paidMinor:30025});
+    {orderId:"111",totalMinor:10000,paidMinor:9200,fullyPaid:true,buyerEmail:"buyer@example.test"});
   await assert.rejects(readMonecleOrder("123", "фиктивный", "112", async () =>
     Response.json({status:"ok", order:{order_id:"111",total_price:"1499.00",result_price:"1499"}})));
 });

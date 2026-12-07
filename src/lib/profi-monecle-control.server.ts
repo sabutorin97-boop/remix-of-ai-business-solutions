@@ -67,7 +67,9 @@ export async function handleMonecleControl(request: Request) {
 
     const externalId = String(event.order_id);
     const payment = await readMonecleOrder(sellerId, key, externalId);
-    if (payment.totalMinor !== amountMinor || payment.paidMinor !== amountMinor) return reply(409);
+    // Для контрольной формы рассрочка выключена. Сумму заказа сверяем отдельно от суммы после удержаний.
+    if (!payment.fullyPaid || payment.totalMinor !== amountMinor ||
+        payment.buyerEmail?.toLowerCase() !== buyerEmail.toLowerCase()) return reply(409);
 
     const settled = await sql.begin(async transaction => {
       const [order] = await transaction.unsafe<{ id: string; status: string }[]>(`

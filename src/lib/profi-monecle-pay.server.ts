@@ -102,5 +102,7 @@ export async function readMonecleOrder(
     orderId,
     totalMinor: parseRubles(result.order.total_price),
     paidMinor: parseRubles(result.order.result_price),
+    fullyPaid: String(result.order.status) === "1" && String(result.order.del) === "0",
+    buyerEmail: typeof result.order.email === "string" ? result.order.email : null,
   };
 }
