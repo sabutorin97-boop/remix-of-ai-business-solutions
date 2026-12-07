@@ -70,3 +70,37 @@ export function createMoneclePaymentForm(input: PaymentForm) {
   if (!signature) throw new Error("Не удалось подписать форму оплаты");
   return { action: "https://monecle.com/payment", fields: { ...fields, signature } };
 }
+
+function parseRubles(value: unknown): number {
+  const match = (typeof value === "number" || typeof value === "string")
+    ? /^(\d{1,6})(?:\.(\d{1,2}))?$/.exec(String(value))
+    : null;
+  if (!match) throw new Error("Сумма заказа MoneclePay не распознана");
+  return Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
+}
+
+// Возвращает данные для сверки. Само чтение ответа не подтверждает выдачу.
+export async function readMonecleOrder(
+  sellerId: string, key: string, orderId: string, send = fetch,
+) {
+  if (!/^\d+$/.test(sellerId) || !key || !/^\d+$/.test(orderId)) {
+    throw new Error("Нужны настройки продавца и номер заказа MoneclePay");
+  }
+  const response = await send("https://monecle.com/api/", {
+    method: "POST",
+    body: new URLSearchParams({ method: "GetOrder", id: sellerId, key, order_id: orderId }),
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error("MoneclePay не вернул данные заказа");
+  const result = await response.json();
+  if (result?.status !== "ok" || String(result.order?.order_id) !== orderId) {
+    throw new Error("Ответ MoneclePay не относится к ожидаемому заказу");
+  }
+  return {
+    orderId,
+    totalMinor: parseRubles(result.order.total_price),
+    paidMinor: parseRubles(result.order.result_price),
+  };
+}

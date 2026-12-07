@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createMoneclePaymentForm, verifyMoneclePaySignature } from "../src/lib/profi-monecle-pay.server";
+import { createMoneclePaymentForm, readMonecleOrder, verifyMoneclePaySignature } from "../src/lib/profi-monecle-pay.server";
 
 const officialExample = {
   user_id: 123,
@@ -50,4 +50,18 @@ it("готовит подписанную форму MoneclePay с сервер�
     buyerEmail: "buyer@example.test", buyerName: "Тест;покупатель",
     productId: "wish-map", productName: "Карта желаний", amountMinor: 149900,
   }));
+});
+
+it("читает один заказ и отличает полную стоимость от полученной суммы", async () => {
+  const send: typeof fetch = async (target, options) => {
+    assert.equal(target, "https://monecle.com/api/");
+    assert.equal(options?.method, "POST");
+    assert.equal(options?.redirect, "error");
+    assert.equal((options?.body as URLSearchParams).get("order_id"), "111");
+    return Response.json({status:"ok", order:{order_id:"111",total_price:"1499.00",result_price:"300.25"}});
+  };
+  assert.deepEqual(await readMonecleOrder("123", "фиктивный", "111", send),
+    {orderId:"111",totalMinor:149900,paidMinor:30025});
+  await assert.rejects(readMonecleOrder("123", "фиктивный", "112", async () =>
+    Response.json({status:"ok", order:{order_id:"111",total_price:"1499.00",result_price:"1499"}})));
 });
