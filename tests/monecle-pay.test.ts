@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { verifyMoneclePaySignature } from "../src/lib/profi-monecle-pay.server";
+import { createMoneclePaymentForm, verifyMoneclePaySignature } from "../src/lib/profi-monecle-pay.server";
 
 const officialExample = {
   user_id: 123,
@@ -33,4 +33,21 @@ describe("подпись MoneclePay", () => {
     assert.equal(verifyMoneclePaySignature(officialExample, ""), false);
     assert.equal(verifyMoneclePaySignature(null, "secret"), false);
   });
+});
+
+it("готовит подписанную форму MoneclePay с серверной ценой в рублях", () => {
+  const fields = createMoneclePaymentForm({
+    sellerId: "123", key: "secret", origin: "https://shop.example.test",
+    buyerEmail: "buyer@example.test", buyerName: "Тестовый покупатель",
+    productId: "wish-map", productName: "Карта желаний", amountMinor: 149900,
+  });
+  assert.equal(fields.action, "https://monecle.com/payment");
+  assert.equal(fields.fields.good_price, "1499.00");
+  assert.equal(fields.fields.installment, "0");
+  assert.equal(verifyMoneclePaySignature(fields.fields, "secret"), true);
+  assert.throws(() => createMoneclePaymentForm({
+    sellerId: "123", key: "secret", origin: "https://shop.example.test",
+    buyerEmail: "buyer@example.test", buyerName: "Тест;покупатель",
+    productId: "wish-map", productName: "Карта желаний", amountMinor: 149900,
+  }));
 });
