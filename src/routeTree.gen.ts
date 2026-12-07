@@ -36,6 +36,7 @@ import { Route as ApiLeadRouteImport } from './routes/api/lead'
 import { Route as ApiJanuaryAppRouteImport } from './routes/api/january-app'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiTelegramPartnerRouteImport } from './routes/api/telegram/partner'
+import { Route as ApiProfiPaymentMonecleRouteImport } from './routes/api/profi-payment/monecle'
 import { Route as ApiProfiLoginPasswordRouteImport } from './routes/api/profi-login/password'
 import { Route as ApiPartnerBroadcastRouteImport } from './routes/api/partner/broadcast'
 import { Route as ApiProfiLoginTelegramIndexRouteImport } from './routes/api/profi-login/telegram/index'
@@ -178,6 +179,11 @@ const ApiTelegramPartnerRoute = ApiTelegramPartnerRouteImport.update({
   path: '/api/telegram/partner',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProfiPaymentMonecleRoute = ApiProfiPaymentMonecleRouteImport.update({
+  id: '/api/profi-payment/monecle',
+  path: '/api/profi-payment/monecle',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiProfiLoginPasswordRoute = ApiProfiLoginPasswordRouteImport.update({
   id: '/api/profi-login/password',
   path: '/api/profi-login/password',
@@ -242,6 +248,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/api/partner/broadcast': typeof ApiPartnerBroadcastRoute
   '/api/profi-login/password': typeof ApiProfiLoginPasswordRoute
+  '/api/profi-payment/monecle': typeof ApiProfiPaymentMonecleRoute
   '/api/telegram/partner': typeof ApiTelegramPartnerRoute
   '/api/profi-login/email/confirm': typeof ApiProfiLoginEmailConfirmRoute
   '/api/profi-login/email/request': typeof ApiProfiLoginEmailRequestRoute
@@ -277,6 +284,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/api/partner/broadcast': typeof ApiPartnerBroadcastRoute
   '/api/profi-login/password': typeof ApiProfiLoginPasswordRoute
+  '/api/profi-payment/monecle': typeof ApiProfiPaymentMonecleRoute
   '/api/telegram/partner': typeof ApiTelegramPartnerRoute
   '/api/profi-login/email/confirm': typeof ApiProfiLoginEmailConfirmRoute
   '/api/profi-login/email/request': typeof ApiProfiLoginEmailRequestRoute
@@ -313,6 +321,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/api/partner/broadcast': typeof ApiPartnerBroadcastRoute
   '/api/profi-login/password': typeof ApiProfiLoginPasswordRoute
+  '/api/profi-payment/monecle': typeof ApiProfiPaymentMonecleRoute
   '/api/telegram/partner': typeof ApiTelegramPartnerRoute
   '/api/profi-login/email/confirm': typeof ApiProfiLoginEmailConfirmRoute
   '/api/profi-login/email/request': typeof ApiProfiLoginEmailRequestRoute
@@ -350,6 +359,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/api/partner/broadcast'
     | '/api/profi-login/password'
+    | '/api/profi-payment/monecle'
     | '/api/telegram/partner'
     | '/api/profi-login/email/confirm'
     | '/api/profi-login/email/request'
@@ -385,6 +395,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/api/partner/broadcast'
     | '/api/profi-login/password'
+    | '/api/profi-payment/monecle'
     | '/api/telegram/partner'
     | '/api/profi-login/email/confirm'
     | '/api/profi-login/email/request'
@@ -420,6 +431,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/api/partner/broadcast'
     | '/api/profi-login/password'
+    | '/api/profi-payment/monecle'
     | '/api/telegram/partner'
     | '/api/profi-login/email/confirm'
     | '/api/profi-login/email/request'
@@ -456,6 +468,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   ApiPartnerBroadcastRoute: typeof ApiPartnerBroadcastRoute
   ApiProfiLoginPasswordRoute: typeof ApiProfiLoginPasswordRoute
+  ApiProfiPaymentMonecleRoute: typeof ApiProfiPaymentMonecleRoute
   ApiTelegramPartnerRoute: typeof ApiTelegramPartnerRoute
   ApiProfiLoginEmailConfirmRoute: typeof ApiProfiLoginEmailConfirmRoute
   ApiProfiLoginEmailRequestRoute: typeof ApiProfiLoginEmailRequestRoute
@@ -654,6 +667,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTelegramPartnerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/profi-payment/monecle': {
+      id: '/api/profi-payment/monecle'
+      path: '/api/profi-payment/monecle'
+      fullPath: '/api/profi-payment/monecle'
+      preLoaderRoute: typeof ApiProfiPaymentMonecleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/profi-login/password': {
       id: '/api/profi-login/password'
       path: '/api/profi-login/password'
@@ -728,6 +748,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   ApiPartnerBroadcastRoute: ApiPartnerBroadcastRoute,
   ApiProfiLoginPasswordRoute: ApiProfiLoginPasswordRoute,
+  ApiProfiPaymentMonecleRoute: ApiProfiPaymentMonecleRoute,
   ApiTelegramPartnerRoute: ApiTelegramPartnerRoute,
   ApiProfiLoginEmailConfirmRoute: ApiProfiLoginEmailConfirmRoute,
   ApiProfiLoginEmailRequestRoute: ApiProfiLoginEmailRequestRoute,
