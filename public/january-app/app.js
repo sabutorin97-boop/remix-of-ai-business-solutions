@@ -214,6 +214,17 @@ function showLibrary() {
   openBook(books.find(book => book.sku === requested) ?? books[0]);
 }
 
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = element("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
 function openBook(book) {
   const key = "january-notes-v1:" + book.orderId + ":" + book.sku;
   const notes = Object.assign(Object.create(null), read(key, {}));
@@ -243,13 +254,24 @@ function openBook(book) {
     const previous = read(offlineKey, []).filter(entry => bookKey(entry) !== bookKey(book));
     if (save(offlineKey, [...previous, book])) setStatus("Набор сохранён для использования без интернета.");
   }, true));
-  actions.append(button("Скачать копию записей", () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, sku: book.sku, notes }, null, 2)], { type: "application/json" }));
-    const link = element("a");
-    link.href = url;
-    link.download = book.sku + "-notes.json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  for (const [label, format] of [["Скачать PDF", "pdf"], ["Скачать Word", "docx"]]) {
+    const exportButton = button(label, async () => {
+      exportButton.disabled = true;
+      try {
+        const { exportWorkbook } = await import("./export.generated.js");
+        const blob = await exportWorkbook(book, { ...notes }, format);
+        downloadBlob(blob, book.sku + "." + format);
+      } catch {
+        setStatus("Не удалось подготовить файл. Попробуйте ещё раз.");
+      } finally {
+        exportButton.disabled = false;
+      }
+    }, true);
+    actions.append(exportButton);
+  }
+  actions.append(button("Резервная копия (JSON)", () => {
+    const blob = new Blob([JSON.stringify({ version: 1, sku: book.sku, notes }, null, 2)], { type: "application/json" });
+    downloadBlob(blob, book.sku + "-notes.json");
   }, true));
   const importField = element("input");
   importField.type = "file";

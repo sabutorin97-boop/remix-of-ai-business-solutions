@@ -11,7 +11,11 @@
     "start": "node .output/server/index.mjs",
     "test": "bun test ./tests",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "build:january-export": "bun build scripts/january-workbook-export.js --target browser --format esm --minify --outfile public/january-app/export.generated.js",
+    "prebuild": "npm run build:january-export",
+    "prebuild:dev": "npm run build:january-export",
+    "predev": "npm run build:january-export"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^2.0.47",
@@ -55,6 +59,7 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.1.0",
+    "docx": "^9.16.2",
     "embla-carousel-react": "^8.6.0",
     "input-otp": "^1.4.2",
     "jose": "6.1.3",
@@ -62,6 +67,7 @@
     "marked": "^18.0.9",
     "nitro": "3.0.260603-beta",
     "nodemailer": "^9.0.3",
+    "pdfmake": "0.2.23",
     "postgres": "3.4.8",
     "react": "^19.2.0",
     "react-day-picker": "^9.14.0",
