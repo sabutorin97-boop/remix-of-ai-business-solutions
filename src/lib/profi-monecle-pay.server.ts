@@ -98,10 +98,21 @@ export async function readMonecleOrder(
   if (result?.status !== "ok" || String(result.order?.order_id) !== orderId) {
     throw new Error("Ответ MoneclePay не относится к ожидаемому заказу");
   }
+  const order = result.order;
+  const totalMinor = parseRubles(order.total_price);
+  const reportedMinor = parseRubles(order.result_price);
+  const feesMinor = [order.service_sum, order.comission, order.callcenter_sum]
+    .reduce<number>((sum, fee) => sum + parseRubles(fee ?? 0), 0);
+  const expectedNetMinor = totalMinor - feesMinor;
+  // Если API вернул целые рубли, сверяем с ожидаемой суммой, округлённой до рубля.
+  const netMatches = expectedNetMinor >= 0 && (reportedMinor === expectedNetMinor ||
+    (/^\d+$/.test(String(order.result_price)) && reportedMinor === Math.round(expectedNetMinor / 100) * 100));
   return {
     orderId,
-    totalMinor: parseRubles(result.order.total_price),
-    paidMinor: parseRubles(result.order.result_price),
+    totalMinor,
+    paidMinor: reportedMinor,
+    feesMinor,
+    amountMatches: feesMinor <= totalMinor && (reportedMinor === totalMinor || netMatches),
     fullyPaid: String(result.order.status) === "1" && String(result.order.del) === "0",
     buyerEmail: typeof result.order.email === "string" ? result.order.email : null,
   };

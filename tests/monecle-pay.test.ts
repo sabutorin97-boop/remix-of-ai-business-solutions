@@ -58,10 +58,13 @@ it("читает один заказ и отличает полную стоим
     assert.equal(options?.method, "POST");
     assert.equal(options?.redirect, "error");
     assert.equal((options?.body as URLSearchParams).get("order_id"), "111");
-    return Response.json({status:"ok", order:{order_id:"111",total_price:"100.00",result_price:"92",status:1,del:0,email:"buyer@example.test"}});
+    return Response.json({status:"ok", order:{order_id:"111",total_price:"100.00",result_price:"92",service_sum:"5",comission:"3.5",callcenter_sum:"0",status:1,del:0,email:"buyer@example.test"}});
   };
   assert.deepEqual(await readMonecleOrder("123", "фиктивный", "111", send),
-    {orderId:"111",totalMinor:10000,paidMinor:9200,fullyPaid:true,buyerEmail:"buyer@example.test"});
+    {orderId:"111",totalMinor:10000,paidMinor:9200,feesMinor:850,amountMatches:true,fullyPaid:true,buyerEmail:"buyer@example.test"});
+  const mismatch = await readMonecleOrder("123", "фиктивный", "111", async () =>
+    Response.json({status:"ok", order:{order_id:"111",total_price:"100",result_price:"90",service_sum:5,comission:3.5,status:1,del:0}}));
+  assert.equal(mismatch.amountMatches, false);
   await assert.rejects(readMonecleOrder("123", "фиктивный", "112", async () =>
     Response.json({status:"ok", order:{order_id:"111",total_price:"1499.00",result_price:"1499"}})));
 });
