@@ -1,3 +1,4 @@
+import { isProfiEmailLoginEnabled } from "@/lib/profi-email-runtime.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { getProfiDatabase } from "@/lib/profi-checkout-runtime.server";
 import { createPasswordLoginHandler } from "@/lib/profi-password.server";
@@ -90,7 +91,7 @@ async function handle(request: Request) {
 export const Route = createFileRoute("/api/profi-login/password")({
   server: { handlers: {
     GET: () => process.env.PROFI_PASSWORD_LOGIN_ENABLED === "1"
-      ? Response.json({ recovery: process.env.PROFI_EMAIL_TEST_ENABLED === "1" }, { headers: { "Cache-Control": "no-store" } })
+      ? Response.json({ recovery: isProfiEmailLoginEnabled() }, { headers: { "Cache-Control": "no-store" } })
       : new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } }),
     POST: ({ request }) => handle(request),
     PUT: ({ request }) => handle(request),
