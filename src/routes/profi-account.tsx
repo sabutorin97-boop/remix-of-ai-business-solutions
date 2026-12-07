@@ -1,3 +1,5 @@
+import "./january-fonts.css";
+import "./profi-account-winter.css";
 import { isJanuarySku } from "@/lib/january-products";
 import { ReactiveBriefPreview } from "@/components/site/ReactiveBriefPreview";
 import { RadarPreview } from "@/components/site/RadarObservationPreview";
@@ -122,10 +124,10 @@ function AccountPage() {
   const needsBrief = sku === "reactive-ai" || sku === "ai-radar";
 
   return (
-    <section className="mx-auto max-w-4xl space-y-7 px-5 py-12">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+    <div className="profi-winter"><section className="profi-winter-inner mx-auto max-w-4xl space-y-7 px-5 py-12">
+      <header className="profi-winter-hero flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-muted-foreground">Тестовый стенд · оплата отключена</p>
+          <p className="profi-winter-kicker">Profi Market · тестовый кабинет</p>
           <h1 className="mt-1 text-3xl font-bold">Кабинет покупателя</h1>
         </div>
         {account && <button type="button" onClick={logout} disabled={busy}
@@ -142,11 +144,10 @@ function AccountPage() {
       )}
       {account && <>
         <a className="inline-block rounded-lg border px-4 py-2 font-semibold" href="/january-app/index.html">
-          Открыть январские наборы на телефоне
+          Открыть мои наборы →
         </a>
-        <form onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!needsBrief) order(); }} className="grid gap-3 rounded-2xl border bg-card p-5">
+        {account.products.length > 0 && <form onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!needsBrief) order(); }} className="grid gap-3 rounded-2xl border bg-card p-5">
           <h2 className="text-xl font-semibold">Новый заказ</h2>
-          {account.products.length === 0 ? <p>Тестовых товаров пока нет.</p> : <>
             <label htmlFor="profi-account-sku">Товар</label>
             <select id="profi-account-sku" value={selectedSku} onChange={(event) => setSku(event.target.value)}
               required disabled={busy} className="rounded-lg border bg-background px-3 py-2">
@@ -159,8 +160,7 @@ function AccountPage() {
               className="justify-self-start rounded-lg bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">
               Создать тестовый заказ
             </button>}
-          </>}
-        </form>
+        </form>}
         {selectedSku === "reactive-ai" && <ReactiveBriefPreview onOrder={order} busy={busy} />}
         {selectedSku === "ai-radar" && <RadarPreview onOrder={order} busy={busy} />}
         <section aria-labelledby="profi-orders-title">
@@ -186,6 +186,6 @@ function AccountPage() {
         </section>
       </>}
       {notice && <p role="status">{notice}</p>}
-    </section>
+    </section></div>
   );
 }

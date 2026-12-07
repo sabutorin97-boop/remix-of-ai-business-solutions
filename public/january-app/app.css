@@ -13,3 +13,28 @@ summary{cursor:pointer}progress{width:100%;accent-color:var(--blue)}#status:empt
 #auth label{display:grid;gap:4px;margin:9px 0}
 #auth input{width:100%;padding:8px;font:inherit;border:1px solid #968aa0;border-radius:6px;color:inherit;background:white}
 #recover{margin-top:8px}
+
+:root{--text:#193427;--line:#d9cfbe;--blue:#254b37;--cream:#f4efe4}
+main{width:min(100%,960px)}
+main > header{
+  min-height:clamp(215px,36vw,340px);display:flex;flex-direction:column;justify-content:end;align-items:start;
+  padding:clamp(22px,6vw,54px);margin-bottom:20px;border-radius:clamp(16px,4vw,27px);color:#fff8e9;
+  background:linear-gradient(90deg,#0d2419ea,#0d241997 55%,#0d241930),#102c20 url("./winter-hero.jpg") center right/cover;
+}
+main > header h1{font-weight:500;letter-spacing:-.055em;margin:0}
+#subtitle{color:#f5dbb0;margin:.65rem 0 0}
+#status{padding:10px 0}
+#books button{border-radius:999px;min-height:44px;padding:8px 18px;font-weight:650}
+#workbook{border:1px solid var(--line);border-radius:22px;background:#fffcf4;padding:clamp(14px,4vw,32px);margin:14px 0}
+#workbook h2{font-size:clamp(1.85rem,5vw,3rem);margin:0 0 12px;letter-spacing:-.04em}
+#workbook article{background:#f8f2e7;padding:clamp(14px,3vw,24px)}
+#workbook textarea,#auth input{border-color:#788b7d}
+#workbook .actions{margin-bottom:19px}
+#workbook .actions button[data-export="pdf"]{background:#254b37;color:#fff9ec}
+#workbook .actions button[data-export="docx"]{border-color:#792e3a;color:#792e3a}
+#auth{background:#fffcf4}
+:focus-visible{outline:2px solid #8e3d48;outline-offset:3px}
+@media(max-width:540px){
+ main > header{min-height:260px;background-image:linear-gradient(0deg,#0d2419f0,#0d241956 80%),url("./winter-hero.jpg");background-position:66% top}
+ #workbook .actions button[data-export]{flex:1}
+}

@@ -1,0 +1,38 @@
+.profi-winter {
+  min-height: 100vh;
+  background: #f4efe4;
+  color: #172f25;
+  color-scheme: light;
+}
+.profi-winter-inner {
+  font: 400 1rem/1.6 "Golos Text", system-ui, sans-serif;
+  padding-top: clamp(16px, 4vw, 48px);
+}
+.profi-winter-hero {
+  min-height: clamp(210px, 34vw, 330px);
+  align-content: end;
+  padding: clamp(22px, 5vw, 48px);
+  border-radius: 24px;
+  color: #fff8e9;
+  background: linear-gradient(90deg, #10271cec, #10271c76 68%, #10271c44), #10271c url("/january-app/winter-hero.jpg") center right / cover;
+}
+.profi-winter-hero h1 {
+  font: 500 clamp(2.35rem, 6vw, 4.1rem)/1.08 Literata, Georgia, serif;
+  letter-spacing: -.05em;
+}
+.profi-winter-kicker { color: #f2cf98; font-size: .85rem; }
+.profi-winter-hero button { border-color: #f2cf98; color: #fff8e9; }
+.profi-winter-inner > a {
+  background: #234a37;
+  border-color: #234a37;
+  color: #fff9e9;
+  padding: .8rem 1.15rem;
+}
+.profi-winter-inner .bg-card,
+.profi-winter-inner .bg-background {
+  background: #fffcf5;
+  border-color: #d7cebe;
+  color: #172f25;
+}
+.profi-winter-inner .text-muted-foreground { color: #4a6054; }
+.profi-winter-inner .text-primary { color: #25513b; }

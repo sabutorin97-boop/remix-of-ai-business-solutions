@@ -267,6 +267,7 @@ function openBook(book) {
         exportButton.disabled = false;
       }
     }, true);
+    exportButton.dataset.export = format;
     actions.append(exportButton);
   }
   actions.append(button("Резервная копия (JSON)", () => {

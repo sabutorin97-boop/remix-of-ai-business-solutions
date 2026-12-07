@@ -46,15 +46,15 @@ function JanuaryCollection() {
   return <div className="january-collection">
     <nav className="january-nav" aria-label="Коллекция"><Link to="/">AI Profigrup</Link><a href="#products">Выбрать набор</a></nav>
     <header className="january-hero">
-      <h1>Начать можно <br />с любого дня.</h1>
-      <p>Два цифровых набора для себя и в подарок. Выберите, чего хочется, или сделайте первый шаг к тому, что уже важно.</p>
+      <h1>Подарок себе.<br />На весь год.</h1>
+      <p>Два интерактивных набора: соберите карту желаний или начните 14 дней перемен в своём темпе.</p>
       <a href="#products">Посмотреть наборы ↓</a>
     </header>
     <div id="products" className="january-products">
       {(Object.keys(januaryProducts) as JanuarySku[]).map((sku) => {
         const product = januaryProducts[sku];
         const preview = previews[sku];
-        return <article className={`january-product january-${sku}`} key={sku}>
+        return <article id={sku} className={`january-product january-${sku}`} key={sku}>
           <div className="january-cover" aria-hidden="true">
             <div className="january-leaf january-front">
               <small>{sku === "january-reset" ? "Дневник на 14 дней" : "Шесть сфер жизни"}</small>
@@ -87,6 +87,6 @@ function JanuaryCollection() {
         </article>;
       })}
     </div>
-    <p className="january-format">Цифровые файлы открываются в браузере и подходят для печати. На тестовой витрине оплата отключена.</p>
+    <p className="january-format">Наборы открываются в браузере. Записи можно скачать в PDF или Word.</p>
   </div>;
 }

@@ -122,7 +122,7 @@ function RootComponent() {
   // действие», поэтому общий каркас сайта на ней не рисуем: шапка, подвал и
   // виджет «Спросить Макса» уводят от единственной кнопки.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const bare = pathname === "/january" || pathname === "/january/" || pathname === "/tg" || pathname.startsWith("/tg/");
+  const bare = pathname === "/profi-account" || pathname === "/profi-account/" || pathname === "/january" || pathname === "/january/" || pathname === "/tg" || pathname.startsWith("/tg/");
   return (
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen flex flex-col">

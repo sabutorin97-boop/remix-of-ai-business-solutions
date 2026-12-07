@@ -48,3 +48,38 @@
   .january-front strong { font-size:clamp(1.25rem,5vw,2.4rem) }
   .january-back>b { font-size:clamp(.7rem,3vw,1.2rem) }
 }
+
+.january-collection { --ink:#163125; --line:#d8cdbb; --paper:#f5efe3 }
+.january-nav { color:#234736; border-color:#d8cdbb }
+.january-hero {
+  box-sizing:border-box; grid-template-columns:minmax(0, 1fr);
+  align-content:center; justify-items:start; gap:20px;
+  min-height:clamp(390px,49vw,580px); margin-block:18px 26px;
+  padding:clamp(24px,6vw,76px); border-radius:clamp(18px,3vw,32px);
+  color:#fff9e9; background:linear-gradient(90deg,#0c2118ec 0%,#0c2118b0 38%,#0c211824 73%),#112e22 url("/january-app/winter-hero.jpg") center right / cover;
+}
+.january-hero h1 { font-size:clamp(2.8rem,7.3vw,6.1rem); max-width:9ch }
+.january-hero p { color:#f6e8cc; max-width:36ch }
+.january-hero > a {
+  background:#f6d9a8; color:#1b3327; text-decoration:none; border-radius:999px;
+  padding:.75rem 1.1rem; transition:background-color .2s ease;
+}
+.january-hero > a:hover { background:#ffedc8 }
+.january-product { --ground:#315744; --cover:#173e2c; --accent:#234b35; background:#fffaf0; scroll-margin-top:16px }
+.january-wish-map { --ground:#82454b; --cover:#5b202c; --accent:#722f3a }
+.january-cover {
+  background-image:radial-gradient(ellipse at 63% 10%,#f7d1a85d,transparent 58%),linear-gradient(155deg,#0000,#07191170);
+}
+.january-front { border-color:#f0d7a47a; box-shadow:0 12px 30px #0f151c64,inset 0 0 0 5px #f4d29612; }
+.january-cover-mark { color:#f0cc92 }
+.january-info h2 { color:var(--accent) }
+.january-info .january-label,.january-format { color:#495a4e }
+.january-wish-map .january-sample dl div { background:#f5e8e5 }
+@media(max-width:690px) {
+  .january-hero {
+    min-height:480px; align-content:end; background-position:65% top;
+    background-image:linear-gradient(0deg,#0c2118 0%,#0c2118e0 35%,#0c21182e 85%),url("/january-app/winter-hero.jpg");
+  }
+  .january-hero h1 { font-size:clamp(2.7rem,11vw,4.35rem) }
+}
+@media(prefers-reduced-motion:reduce) {.january-hero > a { transition:none }}
