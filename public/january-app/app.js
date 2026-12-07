@@ -1,3 +1,5 @@
+import { createJourney } from "./journey.js";
+
 const api = "/api/january-app";
 const offlineKey = "january-app-offline-v1";
 const node = id => document.getElementById(id);
@@ -234,18 +236,19 @@ function openBook(book) {
   for (const tab of node("books").children) tab.setAttribute("aria-pressed", String(tab.dataset.order === bookKey(book)));
   const actions = element("div");
   actions.className = "actions";
-  const progress = element("progress");
-  const tracked = book.sections.filter(section => section.track);
-  const progressText = element("p");
-  const updateProgress = () => {
-    if (!tracked.length) return;
-    progress.max = tracked.length;
-    progress.value = tracked.filter(section => notes[section.id + ":done"] === true).length;
-    progressText.textContent = "Отмечено " + progress.value + " из " + progress.max;
-    progress.setAttribute("aria-label", progressText.textContent);
+  const allowed = new Map();
+  const articles = new Map();
+  const goto = id => {
+    const article = articles.get(id);
+    if (!article) return;
+    for (const entry of articles.values()) entry.hidden = entry !== article;
+    article.querySelector("h3").focus({ preventScroll: true });
+    article.scrollIntoView({ block: "nearest" });
   };
-  if (tracked.length) root.append(progressText, progress);
-  updateProgress();
+  const journey = createJourney({ book, notes, goto, allowed, download: downloadBlob, status: setStatus,
+    persist: () => save(key, notes),
+  });
+  if (journey) root.append(journey.panel);
   if (!mini && !offline) actions.append(button("Сохранить для офлайн", () => {
     if (!navigator.serviceWorker?.controller) {
       setStatus("Офлайн-режим ещё не готов. Обновите страницу через несколько секунд.");
@@ -293,10 +296,13 @@ function openBook(book) {
     } catch { setStatus("Не удалось открыть копию. Выберите файл записей для этого набора."); }
   });
   root.append(actions);
-  const allowed = new Map();
   for (const section of book.sections) {
     const article = element("article");
-    article.append(element("h3", section.title));
+    const heading = element("h3", section.title);
+    heading.tabIndex = -1;
+    article.append(heading);
+    articles.set(section.id, article);
+    article.hidden = Boolean(journey) && section !== book.sections[0];
     for (const [index, prompt] of section.prompts.entries()) {
       const id = section.id + ":" + index;
       allowed.set(id, "string");
@@ -305,24 +311,35 @@ function openBook(book) {
       input.rows = 3;
       input.maxLength = 1600;
       input.value = typeof notes[id] === "string" ? notes[id] : "";
-      input.addEventListener("input", () => { notes[id] = input.value; save(key, notes); });
+      input.addEventListener("input", () => { notes[id] = input.value; save(key, notes); journey?.update(); });
       label.append(input);
       article.append(label);
     }
     if (section.track) {
       const id = section.id + ":done";
       allowed.set(id, "boolean");
-      const label = element("label", " День отмечен");
+      const label = element("label", " Отметить попытку · зажечь фонарь");
       label.className = "check";
       const input = element("input");
       input.type = "checkbox";
       input.checked = notes[id] === true;
-      input.addEventListener("change", () => { notes[id] = input.checked; save(key, notes); updateProgress(); });
+      input.addEventListener("change", () => { notes[id] = input.checked; save(key, notes); journey?.update(); });
       label.prepend(input);
       article.append(label);
     }
+    if (journey) {
+      const index = book.sections.indexOf(section);
+      const previous = book.sections[index - 1];
+      const next = book.sections[index + 1];
+      const navigation = element("div");
+      navigation.className = "actions";
+      if (previous) navigation.append(button("Назад", () => goto(previous.id), true));
+      if (next) navigation.append(button("Дальше", () => goto(next.id), true));
+      article.append(navigation);
+    }
     root.append(article);
   }
+  journey?.update();
 }
 
 if (!mini) {

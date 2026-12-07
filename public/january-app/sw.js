@@ -1,5 +1,5 @@
-const cacheName = "january-shell-v4";
-const shell = ["index.html", "app.js", "export.generated.js", "app.css", "winter-hero.jpg", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
+const cacheName = "january-shell-v5";
+const shell = ["index.html", "app.js", "journey.js", "export.generated.js", "app.css", "winter-hero.jpg", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
   .map(file => new URL(file, self.registration.scope).href);
 
 self.addEventListener("install", event => {
