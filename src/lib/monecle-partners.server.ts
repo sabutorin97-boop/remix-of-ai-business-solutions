@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { isJanuarySku, januaryProducts, type JanuarySku } from "./january-products";
 import resetBanner from "../assets/january/partner/january-reset.jpg?inline";
 import wishBanner from "../assets/january/partner/wish-map.jpg?inline";
+import wishVideo from "../assets/january/partner/wish-map-promo.mp4?inline";
 
 const path = "/monecle-partners";
 const cookieName = "__Secure-monecle_partner";
@@ -77,6 +78,7 @@ function page(title: string, content: string, status = 200) {
   .secondary{color:#234b35;background:transparent}article,section{background:#fffaf0;border:1px solid #d5c9b7;
   border-radius:18px;padding:clamp(16px,4vw,28px);margin-bottom:14px}
   img{width:100%;height:auto;border-radius:12px;display:block;margin-bottom:12px}
+  .downloads{display:flex;flex-wrap:wrap;gap:8px}
   .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   label{display:block}input,textarea{width:100%;padding:10px;border:1px solid #637765;border-radius:8px;
   margin:6px 0 12px;color:#163125;background:#fffdf6;font:inherit}textarea{resize:vertical}
@@ -147,14 +149,23 @@ export async function handleMoneclePartners(request: Request) {
   }
 
   const downloadCopy = url.searchParams.has("copy");
+  const downloadVideo = url.searchParams.has("video");
   if (!signedIn) {
-    if (url.searchParams.has("banner") || downloadCopy) return new Response(null, { status: 401, headers });
+    if (url.searchParams.has("banner") || downloadCopy || downloadVideo) return new Response(null, { status: 401, headers });
     return page("Материалы для партнёров", `<section><h2>${html(product.name)}</h2>
       <p>Введите код приглашения, чтобы открыть описания и материалы для продвижения.</p>
       ${submitted ? '<p role="alert">Код не подошёл. Проверьте приглашение.</p>' : ''}
       <form method="post" action="${productUrl}"><label>Код приглашения
         <input name="code" type="password" maxlength="64" required autocomplete="off"></label>
         <button>Открыть материалы</button></form></section>`, submitted ? 401 : 200);
+  }
+
+  if (downloadVideo) {
+    if (sku !== "wish-map") return new Response(null, { status: 404, headers });
+    return new Response(new Uint8Array(Buffer.from(wishVideo.split(",")[1], "base64")), {
+      headers: { ...headers, "Content-Type": "video/mp4",
+        "Content-Disposition": 'attachment; filename="wish-map-promo.mp4"' },
+    });
   }
 
   if (url.searchParams.has("banner")) {
@@ -185,7 +196,8 @@ export async function handleMoneclePartners(request: Request) {
     `<a href="${path}?product=${key}"${key === sku ? ' aria-current="page"' : ""}>${html(januaryProducts[key].name)}</a>`).join("");
   return page(product.name, `<nav aria-label="Товары">${tabs}</nav>
     <div class="grid"><article><img src="${productUrl}&amp;banner=1" width="1080" height="1080" alt="Промобаннер набора">
-      <a href="${productUrl}&amp;banner=1&amp;download=1">Скачать баннер JPEG</a></article>
+      <div class="downloads"><a href="${productUrl}&amp;banner=1&amp;download=1">Скачать баннер JPEG</a>
+      ${sku === "wish-map" ? `<a href="${productUrl}&amp;video=1">Скачать ролик MP4</a>` : ""}</div></article>
     <section><h2>О наборе</h2><p><strong>${product.price.toLocaleString("ru-RU")} ₽</strong> · ${html(product.label)}</p>
       <p>${html(product.promise)}</p><ul>${product.includes.map(item => "<li>" + html(item) + "</li>").join("")}</ul>
       <p>Для продвижения добавьте к материалам свою партнёрскую ссылку из Monecle.</p></section></div>
