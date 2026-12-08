@@ -52,7 +52,8 @@ export async function handleEmailLogin(request: Request, step: "request" | "conf
       const emailCode = createEmailCodeService({
         secret,
         async save(input) {
-          if (testMode) return input.email === allowed && await store.save(input);
+          if (allowed && input.email !== allowed) return false;
+          if (testMode) return store.save(input);
           const [result] = await sql<{ saved: boolean }[]>`
             SELECT profi_market.save_purchase_email_code(${input.email}, ${input.id}::uuid, ${input.digest}) AS saved
           `;
