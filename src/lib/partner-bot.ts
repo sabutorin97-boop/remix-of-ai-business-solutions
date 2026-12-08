@@ -14,6 +14,7 @@
  * Тексты и данные вынесены: `partner-training.ts` (уроки, скрипты,
  * возражения, условия) и `partner-catalog.ts` (42 ниши).
  */
+import { partnerPromoTelegram } from "./partner-promo";
 import { generateText } from "ai";
 import { createKieProvider } from "@/lib/ai-gateway";
 import { rateLimit } from "@/lib/rate-limit";
@@ -216,6 +217,8 @@ function menuText(partner: Partner): string {
     "",
     "Начните с «🎓 Обучение», дальше выбирайте ниши в каталоге и передавайте клиентов через бот.",
     "А если проще спросить словами — просто напишите мне сообщение.",
+    "",
+    partnerPromoTelegram,
   ].join("\n");
 }
 
@@ -1239,7 +1242,7 @@ async function handleCallbackData(ctx: Ctx, partner: Partner, data: string): Pro
   if (prefix === "sc" && arg) {
     const script = scriptById(arg);
     if (script)
-      return show(ctx, script.body, [
+      return show(ctx, script.body + "\n\n" + partnerPromoTelegram, [
         [{ text: "⬅️ К скриптам", callback_data: "scripts" }, ...BACK_TO_MENU],
       ]);
     return showScripts(ctx);

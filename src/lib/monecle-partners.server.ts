@@ -1,3 +1,4 @@
+import { partnerToolsUrl, partnerPromoTitle, partnerPromoHtml, withPartnerPromo } from "./partner-promo";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { isJanuarySku, januaryProducts, type JanuarySku } from "./january-products";
 import resetBanner from "../assets/january/partner/january-reset.jpg?inline";
@@ -5,7 +6,6 @@ import wishBanner from "../assets/january/partner/wish-map.jpg?inline";
 import wishVideo from "../assets/january/partner/wish-map-promo.mp4?inline";
 
 const path = "/monecle-partners";
-const wishPromoUrl = "https://vk.cc/d45h42";
 const cookieName = "__Secure-monecle_partner";
 const cookieOptions = "Path=" + path + "; Secure; HttpOnly; SameSite=Lax";
 const headers = {
@@ -181,12 +181,13 @@ export async function handleMoneclePartners(request: Request) {
   const email = promotion.email + "\n\n" + callToAction;
   const stories = promotion.stories.join("\n\n");
   const video = promotion.video.join("\n");
-  const promoNote = sku === "wish-map" ? "🔥 Попробуй сам — " + wishPromoUrl : "";
+  const promoNote = "🔥 Попробуй сам — " + partnerToolsUrl;
   if (downloadCopy) {
     const text = [
       product.name, "Замените [ваша ссылка Monecle] собственной партнёрской ссылкой.",
-      "ПОСТ\n" + post, "ТРИ ИСТОРИИ\n" + stories, "СЦЕНАРИЙ ВЕРТИКАЛЬНОГО РОЛИКА\n" + video + (promoNote ? "\n\n" + promoNote : ""),
-      "ТЕМА ПИСЬМА\n" + promotion.subject, "ПИСЬМО\n" + email,
+      "ПОСТ\n" + withPartnerPromo(post), "ТРИ ИСТОРИИ\n" + withPartnerPromo(stories),
+      "СЦЕНАРИЙ ВЕРТИКАЛЬНОГО РОЛИКА\n" + video, "ПОДПИСЬ К РОЛИКУ И БАННЕРУ\n" + withPartnerPromo(callToAction),
+      "ТЕМА ПИСЬМА\n" + promotion.subject, "ПИСЬМО\n" + withPartnerPromo(email),
     ].join("\r\n\r\n");
     return new Response("\uFEFF" + text, { headers: {
       ...headers, "Content-Type": "text/plain; charset=utf-8",
@@ -205,12 +206,16 @@ export async function handleMoneclePartners(request: Request) {
       <p>Для продвижения добавьте к материалам свою партнёрскую ссылку из Monecle.</p></section></div>
     <section><h2>Готовые материалы</h2>
       <a href="${productUrl}&amp;copy=1">Скачать все тексты</a>
-      <label>Пост<textarea readonly rows="4">${html(post)}</textarea></label>
-      <label>Три истории<textarea readonly rows="5">${html(stories)}</textarea></label>
+      <label>Пост<textarea readonly rows="4">${html(withPartnerPromo(post))}</textarea></label>
+      <label>Три истории<textarea readonly rows="5">${html(withPartnerPromo(stories))}</textarea></label>
       <label>Сценарий вертикального ролика<textarea readonly rows="6">${html(video)}</textarea></label>
-      ${promoNote ? `<p><a class="secondary" href="${wishPromoUrl}" target="_blank" rel="noopener noreferrer">🔥 <strong>Попробуй сам</strong></a></p>` : ""}
+      <p><a class="secondary" href="${partnerToolsUrl}">${html(promoNote)}</a></p>
+      <label>Подпись к ролику и баннеру<textarea readonly rows="4">${html(withPartnerPromo(callToAction))}</textarea></label>
       <label>Тема письма<input readonly value="${html(promotion.subject)}"></label>
-      <label>Текст письма<textarea readonly rows="4">${html(email)}</textarea></label>
+      <label>Текст письма<textarea readonly rows="4">${html(withPartnerPromo(email))}</textarea></label>
+    </section>
+    <section aria-label="Дополнительное предложение"><h2>${html(partnerPromoTitle)}</h2>
+      ${partnerPromoHtml.map(line => `<p>${line}</p>`).join("")}
     </section>
     <form method="post" action="${productUrl}"><button class="secondary" name="action" value="logout">Выйти</button></form>`);
 }
