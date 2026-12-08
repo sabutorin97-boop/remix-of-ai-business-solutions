@@ -1,4 +1,4 @@
-import { partnerToolsUrl, partnerPromoTitle, partnerPromoHtml, withPartnerPromo } from "./partner-promo";
+import { partnerPromoTitle, partnerPromoHtml } from "./partner-promo";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { isJanuarySku, januaryProducts, type JanuarySku } from "./january-products";
 import resetBanner from "../assets/january/partner/january-reset.jpg?inline";
@@ -181,13 +181,12 @@ export async function handleMoneclePartners(request: Request) {
   const email = promotion.email + "\n\n" + callToAction;
   const stories = promotion.stories.join("\n\n");
   const video = promotion.video.join("\n");
-  const promoNote = "🔥 Попробуй сам — " + partnerToolsUrl;
   if (downloadCopy) {
     const text = [
       product.name, "Замените [ваша ссылка Monecle] собственной партнёрской ссылкой.",
-      "ПОСТ\n" + withPartnerPromo(post), "ТРИ ИСТОРИИ\n" + withPartnerPromo(stories),
-      "СЦЕНАРИЙ ВЕРТИКАЛЬНОГО РОЛИКА\n" + video, "ПОДПИСЬ К РОЛИКУ И БАННЕРУ\n" + withPartnerPromo(callToAction),
-      "ТЕМА ПИСЬМА\n" + promotion.subject, "ПИСЬМО\n" + withPartnerPromo(email),
+      "ПОСТ\n" + post, "ТРИ ИСТОРИИ\n" + stories,
+      "СЦЕНАРИЙ ВЕРТИКАЛЬНОГО РОЛИКА\n" + video, "ПОДПИСЬ К РОЛИКУ И БАННЕРУ\n" + callToAction,
+      "ТЕМА ПИСЬМА\n" + promotion.subject, "ПИСЬМО\n" + email,
     ].join("\r\n\r\n");
     return new Response("\uFEFF" + text, { headers: {
       ...headers, "Content-Type": "text/plain; charset=utf-8",
@@ -206,13 +205,12 @@ export async function handleMoneclePartners(request: Request) {
       <p>Для продвижения добавьте к материалам свою партнёрскую ссылку из Monecle.</p></section></div>
     <section><h2>Готовые материалы</h2>
       <a href="${productUrl}&amp;copy=1">Скачать все тексты</a>
-      <label>Пост<textarea readonly rows="4">${html(withPartnerPromo(post))}</textarea></label>
-      <label>Три истории<textarea readonly rows="5">${html(withPartnerPromo(stories))}</textarea></label>
+      <label>Пост<textarea readonly rows="4">${html(post)}</textarea></label>
+      <label>Три истории<textarea readonly rows="5">${html(stories)}</textarea></label>
       <label>Сценарий вертикального ролика<textarea readonly rows="6">${html(video)}</textarea></label>
-      <p><a class="secondary" href="${partnerToolsUrl}">${html(promoNote)}</a></p>
-      <label>Подпись к ролику и баннеру<textarea readonly rows="4">${html(withPartnerPromo(callToAction))}</textarea></label>
+      <label>Подпись к ролику и баннеру<textarea readonly rows="4">${html(callToAction)}</textarea></label>
       <label>Тема письма<input readonly value="${html(promotion.subject)}"></label>
-      <label>Текст письма<textarea readonly rows="4">${html(withPartnerPromo(email))}</textarea></label>
+      <label>Текст письма<textarea readonly rows="4">${html(email)}</textarea></label>
     </section>
     <section aria-label="Дополнительное предложение"><h2>${html(partnerPromoTitle)}</h2>
       ${partnerPromoHtml.map(line => `<p>${line}</p>`).join("")}

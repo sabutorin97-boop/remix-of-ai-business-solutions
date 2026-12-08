@@ -1242,7 +1242,7 @@ async function handleCallbackData(ctx: Ctx, partner: Partner, data: string): Pro
   if (prefix === "sc" && arg) {
     const script = scriptById(arg);
     if (script)
-      return show(ctx, script.body + "\n\n" + partnerPromoTelegram, [
+      return show(ctx, script.body, [
         [{ text: "⬅️ К скриптам", callback_data: "scripts" }, ...BACK_TO_MENU],
       ]);
     return showScripts(ctx);
