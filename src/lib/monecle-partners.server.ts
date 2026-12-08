@@ -5,6 +5,7 @@ import wishBanner from "../assets/january/partner/wish-map.jpg?inline";
 import wishVideo from "../assets/january/partner/wish-map-promo.mp4?inline";
 
 const path = "/monecle-partners";
+const wishPromoUrl = "https://vk.cc/d45h42";
 const cookieName = "__Secure-monecle_partner";
 const cookieOptions = "Path=" + path + "; Secure; HttpOnly; SameSite=Lax";
 const headers = {
@@ -180,10 +181,11 @@ export async function handleMoneclePartners(request: Request) {
   const email = promotion.email + "\n\n" + callToAction;
   const stories = promotion.stories.join("\n\n");
   const video = promotion.video.join("\n");
+  const promoNote = sku === "wish-map" ? "🔥 Попробуй сам — " + wishPromoUrl : "";
   if (downloadCopy) {
     const text = [
       product.name, "Замените [ваша ссылка Monecle] собственной партнёрской ссылкой.",
-      "ПОСТ\n" + post, "ТРИ ИСТОРИИ\n" + stories, "СЦЕНАРИЙ ВЕРТИКАЛЬНОГО РОЛИКА\n" + video,
+      "ПОСТ\n" + post, "ТРИ ИСТОРИИ\n" + stories, "СЦЕНАРИЙ ВЕРТИКАЛЬНОГО РОЛИКА\n" + video + (promoNote ? "\n\n" + promoNote : ""),
       "ТЕМА ПИСЬМА\n" + promotion.subject, "ПИСЬМО\n" + email,
     ].join("\r\n\r\n");
     return new Response("\uFEFF" + text, { headers: {
@@ -206,6 +208,7 @@ export async function handleMoneclePartners(request: Request) {
       <label>Пост<textarea readonly rows="4">${html(post)}</textarea></label>
       <label>Три истории<textarea readonly rows="5">${html(stories)}</textarea></label>
       <label>Сценарий вертикального ролика<textarea readonly rows="6">${html(video)}</textarea></label>
+      ${promoNote ? `<p><a class="secondary" href="${wishPromoUrl}" target="_blank" rel="noopener noreferrer">🔥 <strong>Попробуй сам</strong></a></p>` : ""}
       <label>Тема письма<input readonly value="${html(promotion.subject)}"></label>
       <label>Текст письма<textarea readonly rows="4">${html(email)}</textarea></label>
     </section>
