@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { isJanuarySku, januaryProducts, type JanuarySku } from "./january-products";
 import resetBanner from "../assets/january/partner/january-reset.jpg?inline";
 import wishBanner from "../assets/january/partner/wish-map.jpg?inline";
+import resetVideo from "../assets/january/partner/january-reset-promo.mp4?inline";
 import wishVideo from "../assets/january/partner/wish-map-promo.mp4?inline";
 
 const path = "/monecle-partners";
@@ -18,6 +19,7 @@ const headers = {
 const promotions = {
   "january-reset": {
     banner: resetBanner,
+    videoFile: resetVideo,
     post: "Выберите перемену, на которую сегодня найдётся пять минут. После первой попытки на зимней тропе загорается фонарь. На седьмой день можно поправить план, а в выбранную дату — открыть письмо себе. «Январь с любого дня» — интерактивный набор на 14 дней. Открывается в браузере. Стоимость — 1 990 ₽.",
     stories: [
       "1. Что вы всё откладываете до понедельника? Напишите одну вещь.",
@@ -35,6 +37,7 @@ const promotions = {
   },
   "wish-map": {
     banner: wishBanner,
+    videoFile: wishVideo,
     post: "Как выглядит вечер, после которого у вас действительно прибавилось сил? Ответьте одним предложением и посмотрите, как в интерактивной комнате загорается первая зона. В «Карте желаний» шесть сфер жизни и место для первого шага. Карту можно открыть в браузере, сохранить как постер PNG или скачать ответы в PDF и Word. Стоимость — 1 499 ₽.",
     stories: [
       "1. Как выглядит вечер, после которого вы по-настоящему отдохнули?",
@@ -51,7 +54,7 @@ const promotions = {
     email: "Откройте «Карту желаний» и выберите одну из шести сфер. Вопросы помогут описать, чего хочется в обычных днях, а ответы постепенно обустроят интерактивную комнату. Сохраните карту как постер PNG, распечатайте PDF или скачайте записи в Word. Стоимость — 1 499 ₽.",
   },
 } satisfies Record<JanuarySku, {
-  banner: string; post: string; stories: string[]; video: string[]; subject: string; email: string;
+  banner: string; videoFile: string; post: string; stories: string[]; video: string[]; subject: string; email: string;
 }>;
 
 function html(value: string) {
@@ -162,10 +165,9 @@ export async function handleMoneclePartners(request: Request) {
   }
 
   if (downloadVideo) {
-    if (sku !== "wish-map") return new Response(null, { status: 404, headers });
-    return new Response(new Uint8Array(Buffer.from(wishVideo.split(",")[1], "base64")), {
+    return new Response(new Uint8Array(Buffer.from(promotion.videoFile.split(",")[1], "base64")), {
       headers: { ...headers, "Content-Type": "video/mp4",
-        "Content-Disposition": 'attachment; filename="wish-map-promo.mp4"' },
+        "Content-Disposition": `attachment; filename="${sku}-promo.mp4"` },
     });
   }
 
@@ -199,7 +201,7 @@ export async function handleMoneclePartners(request: Request) {
   return page(product.name, `<nav aria-label="Товары">${tabs}</nav>
     <div class="grid"><article><img src="${productUrl}&amp;banner=1" width="1080" height="1080" alt="Промобаннер набора">
       <div class="downloads"><a href="${productUrl}&amp;banner=1&amp;download=1">Скачать баннер JPEG</a>
-      ${sku === "wish-map" ? `<a href="${productUrl}&amp;video=1">Скачать ролик MP4</a>` : ""}</div></article>
+      <a href="${productUrl}&amp;video=1">Скачать ролик MP4</a></div></article>
     <section><h2>О наборе</h2><p><strong>${product.price.toLocaleString("ru-RU")} ₽</strong> · ${html(product.label)}</p>
       <p>${html(product.promise)}</p><ul>${product.includes.map(item => "<li>" + html(item) + "</li>").join("")}</ul>
       <p>Для продвижения добавьте к материалам свою партнёрскую ссылку из Monecle.</p></section></div>
