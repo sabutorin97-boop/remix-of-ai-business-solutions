@@ -16,17 +16,41 @@ const headers = {
 const promotions = {
   "january-reset": {
     banner: resetBanner,
-    post: "Переменам не нужен идеальный понедельник. «Январь с любого дня» — короткий интерактивный дневник на 14 дней. Выберите одну привычку или идею и каждый день делайте шаг, который помещается в ваш график. Открывается в браузере.",
-    subject: "14 дней, чтобы дать одной перемене шанс",
-    email: "Выберите то, что хочется изменить в обычном дне. В наборе «Январь с любого дня» есть короткие задания, трекер прогресса и подсказки на случай пропуска. Начать можно сегодня, даже если январь уже закончился.",
+    post: "Выберите перемену, на которую сегодня найдётся пять минут. После первой попытки на зимней тропе загорается фонарь. На седьмой день можно поправить план, а в выбранную дату — открыть письмо себе. «Январь с любого дня» — интерактивный набор на 14 дней. Открывается в браузере. Стоимость — 1 990 ₽.",
+    stories: [
+      "1. Что вы всё откладываете до понедельника? Напишите одну вещь.",
+      "2. Выберите первый шаг на 2, 5 или 10 минут. Отметьте попытку — загорится первый фонарь.",
+      "3. Через две недели откройте письмо себе. «Январь с любого дня» — 1 990 ₽. Ссылка на набор: [ваша ссылка Monecle].",
+    ],
+    video: [
+      "0–3 сек. Откройте зимний маршрут. Надпись: «Начать можно сегодня».",
+      "3–8 сек. Нажмите «5 мин» и отметьте первую попытку. Покажите, как загорается фонарь.",
+      "8–13 сек. Запечатайте письмо себе. Покажите дату открытия конверта.",
+      "13–16 сек. Покажите название, цену 1 990 ₽ и призыв «Открыть набор».",
+    ],
+    subject: "Первая попытка за пять минут",
+    email: "Есть перемена, которую вы давно откладываете? Выберите действие на несколько минут и попробуйте сегодня. «Январь с любого дня» проведёт через 14 заданий, поможет пересмотреть план в середине и сохранит письмо себе до выбранной даты. Набор открывается в браузере. Стоимость — 1 990 ₽.",
   },
   "wish-map": {
     banner: wishBanner,
-    post: "Если желание давно крутится в голове, попробуйте записать его. «Карта желаний» задаёт вопросы о доме, отдыхе, отношениях, деньгах, интересах и обычном дне. Заполняйте в браузере, а готовую карту сохраните в PDF или Word.",
-    subject: "Шесть вопросов к тому, чего хочется вам",
-    email: "От какого отдыха прибавляется сил? С кем хочется видеться чаще? «Карта желаний» помогает собрать ответы по шести сферам жизни, выбрать главное и сделать первый шаг. Свои записи можно скачать в PDF или Word.",
+    post: "Как выглядит вечер, после которого у вас действительно прибавилось сил? Ответьте одним предложением и посмотрите, как в интерактивной комнате загорается первая зона. В «Карте желаний» шесть сфер жизни и место для первого шага. Карту можно открыть в браузере, сохранить как постер PNG или скачать ответы в PDF и Word. Стоимость — 1 499 ₽.",
+    stories: [
+      "1. Как выглядит вечер, после которого вы по-настоящему отдохнули?",
+      "2. Запишите одну деталь. В «Карте желаний» ваш ответ сразу появляется в комнате.",
+      "3. Соберите свою карту и скачайте постер для телефона. Стоимость — 1 499 ₽. Ссылка на набор: [ваша ссылка Monecle].",
+    ],
+    video: [
+      "0–3 сек. Покажите комнату до заполнения. Надпись: «В какой части жизни хочется перемен?»",
+      "3–8 сек. Откройте «Отдых и энергия». Введите пример: «Читаю у окна, телефон в другой комнате».",
+      "8–13 сек. Покажите, как зона подсвечивается и в комнате появляется ответ.",
+      "13–16 сек. Нажмите «Скачать постер PNG». Финал — название, цена 1 499 ₽ и призыв «Собрать свою карту».",
+    ],
+    subject: "Одно желание, с которого хочется начать",
+    email: "Откройте «Карту желаний» и выберите одну из шести сфер. Вопросы помогут описать, чего хочется в обычных днях, а ответы постепенно обустроят интерактивную комнату. Сохраните карту как постер PNG, распечатайте PDF или скачайте записи в Word. Стоимость — 1 499 ₽.",
   },
-} satisfies Record<JanuarySku, { banner: string; post: string; subject: string; email: string }>;
+} satisfies Record<JanuarySku, {
+  banner: string; post: string; stories: string[]; video: string[]; subject: string; email: string;
+}>;
 
 function html(value: string) {
   return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] ?? char));
@@ -122,8 +146,9 @@ export async function handleMoneclePartners(request: Request) {
     });
   }
 
+  const downloadCopy = url.searchParams.has("copy");
   if (!signedIn) {
-    if (url.searchParams.has("banner")) return new Response(null, { status: 401, headers });
+    if (url.searchParams.has("banner") || downloadCopy) return new Response(null, { status: 401, headers });
     return page("Материалы для партнёров", `<section><h2>${html(product.name)}</h2>
       <p>Введите код приглашения, чтобы открыть описания и материалы для продвижения.</p>
       ${submitted ? '<p role="alert">Код не подошёл. Проверьте приглашение.</p>' : ''}
@@ -139,6 +164,23 @@ export async function handleMoneclePartners(request: Request) {
     });
   }
 
+  const callToAction = "Открыть набор: [ваша ссылка Monecle]";
+  const post = promotion.post + "\n\n" + callToAction;
+  const email = promotion.email + "\n\n" + callToAction;
+  const stories = promotion.stories.join("\n\n");
+  const video = promotion.video.join("\n");
+  if (downloadCopy) {
+    const text = [
+      product.name, "Замените [ваша ссылка Monecle] собственной партнёрской ссылкой.",
+      "ПОСТ\n" + post, "ТРИ ИСТОРИИ\n" + stories, "СЦЕНАРИЙ ВЕРТИКАЛЬНОГО РОЛИКА\n" + video,
+      "ТЕМА ПИСЬМА\n" + promotion.subject, "ПИСЬМО\n" + email,
+    ].join("\r\n\r\n");
+    return new Response("\uFEFF" + text, { headers: {
+      ...headers, "Content-Type": "text/plain; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${sku}-promo-texts.txt"`,
+    } });
+  }
+
   const tabs = (Object.keys(januaryProducts) as JanuarySku[]).map(key =>
     `<a href="${path}?product=${key}"${key === sku ? ' aria-current="page"' : ""}>${html(januaryProducts[key].name)}</a>`).join("");
   return page(product.name, `<nav aria-label="Товары">${tabs}</nav>
@@ -147,10 +189,13 @@ export async function handleMoneclePartners(request: Request) {
     <section><h2>О наборе</h2><p><strong>${product.price.toLocaleString("ru-RU")} ₽</strong> · ${html(product.label)}</p>
       <p>${html(product.promise)}</p><ul>${product.includes.map(item => "<li>" + html(item) + "</li>").join("")}</ul>
       <p>Для продвижения добавьте к материалам свою партнёрскую ссылку из Monecle.</p></section></div>
-    <section><h2>Готовые тексты</h2>
-      <label>Пост<textarea readonly rows="4">${html(promotion.post)}</textarea></label>
+    <section><h2>Готовые материалы</h2>
+      <a href="${productUrl}&amp;copy=1">Скачать все тексты</a>
+      <label>Пост<textarea readonly rows="4">${html(post)}</textarea></label>
+      <label>Три истории<textarea readonly rows="5">${html(stories)}</textarea></label>
+      <label>Сценарий вертикального ролика<textarea readonly rows="6">${html(video)}</textarea></label>
       <label>Тема письма<input readonly value="${html(promotion.subject)}"></label>
-      <label>Текст письма<textarea readonly rows="4">${html(promotion.email)}</textarea></label>
+      <label>Текст письма<textarea readonly rows="4">${html(email)}</textarea></label>
     </section>
     <form method="post" action="${productUrl}"><button class="secondary" name="action" value="logout">Выйти</button></form>`);
 }
