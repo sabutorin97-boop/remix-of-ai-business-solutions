@@ -8,7 +8,7 @@ const cookieName = "__Secure-monecle_partner";
 const cookieOptions = "Path=" + path + "; Secure; HttpOnly; SameSite=Lax";
 const headers = {
   "Cache-Control": "private, no-store",
-  "Referrer-Policy": "no-referrer",
+  "Referrer-Policy": "same-origin",
   "X-Content-Type-Options": "nosniff",
   "X-Robots-Tag": "noindex, nofollow",
 };
