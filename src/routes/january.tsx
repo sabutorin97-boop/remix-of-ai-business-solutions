@@ -41,8 +41,13 @@ const previews = {
   },
 } as const;
 
-function januaryPaymentUrl(search: string) {
-  const paymentUrl = new URL("https://monecle.com/buy/101938");
+const januaryPaymentUrls = {
+  "january-reset": "https://monecle.com/buy/101938",
+  "wish-map": "https://monecle.com/buy/101936",
+} satisfies Record<JanuarySku, string>;
+
+function januaryPaymentUrl(sku: JanuarySku, search: string) {
+  const paymentUrl = new URL(januaryPaymentUrls[sku]);
   const params = new URLSearchParams(search);
 
   for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
@@ -95,9 +100,7 @@ function JanuaryCollection() {
               <strong>{product.price.toLocaleString("ru-RU")} ₽</strong>
               {canOrder
                 ? <Link to="/profi-account" search={{ product: sku }}>Оформить тестовый заказ</Link>
-                : sku === "january-reset"
-                  ? <a href={januaryPaymentUrl(search)}>Купить за {product.price.toLocaleString("ru-RU")} ₽</a>
-                  : <span>Скоро в продаже</span>}
+                : <a href={januaryPaymentUrl(sku, search)}>Купить за {product.price.toLocaleString("ru-RU")} ₽</a>}
             </div>
           </div>
         </article>;
