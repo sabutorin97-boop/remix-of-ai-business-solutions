@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { januaryProducts, type JanuarySku } from "@/lib/january-products";
 import "./january-fonts.css";
@@ -41,8 +41,22 @@ const previews = {
   },
 } as const;
 
+function januaryPaymentUrl(search: string) {
+  const paymentUrl = new URL("https://monecle.com/buy/101938");
+  const params = new URLSearchParams(search);
+
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+    for (const value of params.getAll(key)) {
+      paymentUrl.searchParams.append(key, value);
+    }
+  }
+
+  return paymentUrl.href;
+}
+
 function JanuaryCollection() {
   const canOrder = Route.useLoaderData();
+  const search = useRouterState({ select: (state) => state.location.searchStr });
   return <div className="january-collection">
     <nav className="january-nav" aria-label="Коллекция"><Link to="/">AI Profigrup</Link><a href="#products">Выбрать набор</a></nav>
     <header className="january-hero">
@@ -81,7 +95,9 @@ function JanuaryCollection() {
               <strong>{product.price.toLocaleString("ru-RU")} ₽</strong>
               {canOrder
                 ? <Link to="/profi-account" search={{ product: sku }}>Оформить тестовый заказ</Link>
-                : <span>Скоро в продаже</span>}
+                : sku === "january-reset"
+                  ? <a href={januaryPaymentUrl(search)}>Купить за {product.price.toLocaleString("ru-RU")} ₽</a>
+                  : <span>Скоро в продаже</span>}
             </div>
           </div>
         </article>;
